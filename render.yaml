@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: ai-data-analyst-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: LLM_API_KEY
+        sync: false
+      - key: DB_MEMORY_LIMIT
+        value: 256MB
+      - key: MAX_SESSIONS
+        value: "20"
+      - key: LOG_JSON
+        value: "true"
+
+  - type: web
+    name: ai-data-analyst-ui
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerCommand: streamlit run src/analyst/ui/app.py --server.address=0.0.0.0 --server.port=8501 --server.headless=true --server.fileWatcherType=none
+    healthCheckPath: /_stcore/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: PORT
+        value: "8501"
+      - key: API_URL
+        sync: false
