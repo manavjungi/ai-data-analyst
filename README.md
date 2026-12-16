@@ -52,11 +52,16 @@ cp .env.example .env        # then set LLM_API_KEY in .env
 ### With Docker (recommended)
 
 ```bash
-docker compose up --build
+docker compose up --build -d
+docker compose ps            # api shows (healthy), ui shows Up
 ```
 
 Open the UI at http://localhost:8501 and the API docs at http://localhost:8000/docs. Click
-**Use sample data** to try it straight away.
+**Use sample data** to try it straight away. `docker compose logs api` shows the JSON logs and
+`docker compose down` stops both services.
+
+The API key is read from `.env` at runtime and is never copied into the image. Both services run
+as a non-root user.
 
 ### Without Docker
 
