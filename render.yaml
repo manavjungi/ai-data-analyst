@@ -32,4 +32,4 @@ services:
       - key: PORT
         value: "8501"
       - key: API_URL
-        sync: false
+        value: https://ai-data-analyst-api-xjpi.onrender.com
