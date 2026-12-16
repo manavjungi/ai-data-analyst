@@ -35,36 +35,36 @@ LOGO = '<div class="bars"><i></i><i></i><i></i></div>'
 STYLES = """
 <style>
 .hero {
-  background: #000; color: #fff; border: 2px solid #000; padding: 1.5rem 1.75rem;
+  background: #970747; color: #fff; border: 2px solid #970747; padding: 1.5rem 1.75rem;
   margin-bottom: 1.25rem;
 }
 .hero-row { display: flex; gap: 1rem; align-items: center; }
 .hero-logo {
-  flex: none; width: 52px; height: 52px; border: 1px solid #fff; display: grid;
+  flex: none; width: 52px; height: 52px; border: 1px solid #ffb9d9; display: grid;
   place-items: center;
 }
 .hero-title { font-size: 1.9rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
-.hero-sub { margin-top: .35rem; font-size: 1rem; color: #d4d4d4; }
+.hero-sub { margin-top: .35rem; font-size: 1rem; color: #ffb9d9; }
 .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
 .chip, .kpi-label, .brand-tag {
   font-family: "Cascadia Code", Consolas, ui-monospace, monospace; text-transform: uppercase;
   letter-spacing: .07em;
 }
-.chip { font-size: .72rem; padding: .2rem .6rem; border: 1px solid #fff; }
+.chip { font-size: .72rem; padding: .2rem .6rem; border: 1px solid #ffb9d9; color: #ffb9d9; }
 .kpis {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid #000;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid #970747;
   margin-bottom: 1.25rem;
 }
-.kpi { padding: .85rem 1rem; border-right: 1px solid #000; }
+.kpi { padding: .85rem 1rem; border-right: 1px solid #970747; }
 .kpi:last-child { border-right: none; }
-.kpi-label { font-size: .7rem; color: #555; }
-.kpi-value { font-size: 1.75rem; font-weight: 800; line-height: 1.2; }
+.kpi-label { font-size: .7rem; color: #374151; }
+.kpi-value { font-size: 1.75rem; font-weight: 800; line-height: 1.2; color: #970747; }
 .brand { display: flex; gap: .7rem; align-items: center; margin: -1.25rem 0 1rem; }
 .brand-logo {
-  flex: none; width: 38px; height: 38px; background: #000; display: grid; place-items: center;
+  flex: none; width: 38px; height: 38px; background: #970747; display: grid; place-items: center;
 }
 .brand-name { font-weight: 800; font-size: 1.05rem; line-height: 1.15; }
-.brand-tag { font-size: .68rem; color: #555; }
+.brand-tag { font-size: .68rem; color: #374151; }
 .bars { display: flex; align-items: flex-end; gap: 3px; height: 22px; }
 .bars i { display: block; width: 5px; background: #fff; }
 .bars i:nth-child(1) { height: 45%; }
@@ -74,13 +74,13 @@ STYLES = """
 .brand .bars i { width: 4px; }
 [data-testid="stBaseButton-secondary"]:hover:not(:disabled),
 [data-testid="stBaseButton-secondary"]:focus-visible {
-  background: #000 !important; color: #fff !important; border-color: #000 !important;
+  background: #970747 !important; color: #fff !important; border-color: #970747 !important;
 }
 [data-testid="stBaseButton-secondary"]:hover:not(:disabled) * { color: #fff !important; }
 @media (max-width: 900px) {
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kpi:nth-child(2) { border-right: none; }
-  .kpi:nth-child(-n + 2) { border-bottom: 1px solid #000; }
+  .kpi:nth-child(-n + 2) { border-bottom: 1px solid #970747; }
 }
 </style>
 """
@@ -155,22 +155,14 @@ def render_sidebar(client: AnalystClient, session: dict[str, Any]) -> None:
         if st.button("Use sample data", icon=":material/dataset:", width="stretch"):
             run_upload(lambda: client.load_samples(session_id))
 
-        for kind, text in st.session_state.notices:
-            getattr(st, kind)(text, icon=NOTICE_ICONS[kind])
+        with st.container():
+            for kind, text in st.session_state.notices:
+                getattr(st, kind)(text, icon=NOTICE_ICONS[kind])
         st.session_state.notices = []
 
-        for table in session["tables"]:
-            label = f"{table['name']} · {table['row_count']:,} rows × {len(table['columns'])} cols"
-            with st.expander(label, icon=":material/table_chart:"):
-                columns = pd.DataFrame(table["columns"]).rename(
-                    columns={"name": "Column", "dtype": "Type", "null_pct": "% empty"}
-                )
-                st.dataframe(columns, hide_index=True, width="stretch")
-                if st.button(
-                    "Remove table", key=f"remove-{table['name']}", icon=":material/delete:"
-                ):
-                    guarded(lambda name=table["name"]: client.delete_table(session_id, name))
-                    st.rerun()
+        with st.container():
+            for table in session["tables"]:
+                render_table(client, session_id, table)
 
         st.subheader(":material/forum: Conversation", divider="gray")
         if st.button("New conversation", icon=":material/add_comment:", width="stretch"):
@@ -192,6 +184,18 @@ def render_sidebar(client: AnalystClient, session: dict[str, Any]) -> None:
             st.markdown(f":gray-badge[:material/check_circle: API connected] :gray-badge[{model}]")
         else:
             st.markdown(":gray-badge[:material/error: API unreachable]")
+
+
+def render_table(client: AnalystClient, session_id: str, table: dict[str, Any]) -> None:
+    label = f"{table['name']} · {table['row_count']:,} rows × {len(table['columns'])} cols"
+    with st.expander(label, icon=":material/table_chart:"):
+        columns = pd.DataFrame(table["columns"]).rename(
+            columns={"name": "Column", "dtype": "Type", "null_pct": "% empty"}
+        )
+        st.dataframe(columns, hide_index=True, width="stretch")
+        if st.button("Remove table", key=f"remove-{table['name']}", icon=":material/delete:"):
+            guarded(lambda: client.delete_table(session_id, table["name"]))
+            st.rerun()
 
 
 def run_upload(action) -> None:

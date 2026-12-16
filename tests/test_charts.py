@@ -5,6 +5,7 @@ import pytest
 
 from analyst.charts import (
     MAX_PIE_SLICES,
+    OUTLINE,
     PALETTE,
     SEVERITY_MARKERS,
     VOLUME_LINE,
@@ -133,7 +134,7 @@ def test_volume_figure_marks_spikes_by_severity():
     assert figure.data[0].line.color == VOLUME_LINE
     assert figure.data[1].marker.color == SEVERITY_MARKERS["extreme"]["color"]
     assert figure.data[2].marker.color == SEVERITY_MARKERS["unusual"]["color"]
-    assert figure.data[2].marker.line.color == "#000000"
+    assert figure.data[2].marker.line.color == SEVERITY_MARKERS["unusual"]["line"]["color"]
 
 
 @pytest.mark.parametrize("chart_type", ["bar", "line", "area", "scatter", "histogram"])
@@ -157,7 +158,7 @@ def test_series_stay_distinguishable_without_color():
     scatter, _ = build_figure(df, spec("scatter", "month", ["revenue"], color="kind"))
     assert [trace.marker.symbol for trace in scatter.data] == ["circle", "square"]
     bar, _ = build_figure(df, spec("bar", "month", ["revenue"], color="kind"))
-    assert all(trace.marker.line.color == "#000000" for trace in bar.data)
+    assert all(trace.marker.line.color == OUTLINE["color"] for trace in bar.data)
 
 
 def test_pie_labels_contrast_with_their_slice():

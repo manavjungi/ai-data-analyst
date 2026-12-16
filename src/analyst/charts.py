@@ -16,22 +16,22 @@ MAX_BAR_CATEGORIES = 30
 MAX_PIE_SLICES = 8
 HORIZONTAL_LABEL_LENGTH = 14
 PALETTE = [
-    "#111111",
-    "#9e9e9e",
-    "#4d4d4d",
-    "#d0d0d0",
-    "#757575",
-    "#2e2e2e",
-    "#bdbdbd",
-    "#5e5e5e",
+    "#970747",
+    "#f4a6c8",
+    "#1d1e20",
+    "#e07aa6",
+    "#5c0429",
+    "#c9c5b8",
+    "#6b6e80",
+    "#ffd6e8",
 ]
-OUTLINE = {"color": "#000000", "width": 1}
+OUTLINE = {"color": "#1d1e20", "width": 1}
 DASHES = ["solid", "dash", "dot", "dashdot", "longdash", "longdashdot"]
 SYMBOLS = ["circle", "square", "diamond", "triangle-up", "cross", "x"]
-VOLUME_LINE = "#9e9e9e"
+VOLUME_LINE = "#b5b1a6"
 SEVERITY_MARKERS = {
-    "extreme": {"color": "#000000", "size": 11, "line": {"color": "#000000", "width": 1}},
-    "unusual": {"color": "#ffffff", "size": 10, "line": {"color": "#000000", "width": 2}},
+    "extreme": {"color": "#970747", "size": 11, "line": {"color": "#970747", "width": 1}},
+    "unusual": {"color": "#ffffff", "size": 10, "line": {"color": "#970747", "width": 2}},
 }
 TEMPLATE = go.layout.Template(pio.templates["plotly_white"])
 TEMPLATE.layout.colorway = PALETTE
