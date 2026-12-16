@@ -8,6 +8,9 @@ It is built as an agent: an LLM plans each answer and calls tools, while determi
 SQL, draws the charts and detects the anomalies. Every number can be traced to a query result, and
 the app checks this automatically.
 
+**Live demo:** [ai-data-analyst-ui-qomu.onrender.com](https://ai-data-analyst-ui-qomu.onrender.com)
+(free hosting: the first visit after a quiet spell takes about a minute to wake up)
+
 **Demo video:** [watch the 38-second demo](https://cdn.jsdelivr.net/gh/manavjungi/ai-data-analyst@main/docs/demo.mp4) ([file](docs/demo.mp4)) · **API docs:** `http://localhost:8000/docs` once running
 
 | Ask a question | See how it got the answer |
