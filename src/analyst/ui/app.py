@@ -24,6 +24,7 @@ TOOL_LABELS = {
     "detect_anomalies": "Detecting anomalies",
     "check_data_quality": "Checking data quality",
 }
+FAILED_LABEL = "Something went wrong"
 AVATARS = {"user": ":material/person:", "assistant": ":material/insights:"}
 NOTICE_ICONS = {
     "success": ":material/check:",
@@ -294,8 +295,10 @@ def render_main(client: AnalystClient, session: dict[str, Any]) -> None:
             if message["role"] == "user":
                 st.markdown(message["content"])
             elif "error" in message:
+                st.status(FAILED_LABEL, state="error", expanded=False)
                 st.error(message["error"], icon=NOTICE_ICONS["error"])
             else:
+                st.status(answered_label(message["content"]), state="complete", expanded=False)
                 render_answer(message["content"], index)
 
     if has_data and not st.session_state.messages and question is None:
@@ -323,13 +326,17 @@ def ask(client: AnalystClient, session_id: str, question: str) -> None:
                     on_progress=lambda e: status.update(label=progress_label(e)),
                 )
             except APIError as e:
-                status.update(label="Something went wrong", state="error")
+                status.update(label=FAILED_LABEL, state="error")
                 st.session_state.messages.append({"role": "assistant", "error": str(e)})
                 st.error(str(e), icon=NOTICE_ICONS["error"])
                 return
-            status.update(label=f"Answered in {result['latency_ms'] / 1000:.1f}s", state="complete")
+            status.update(label=answered_label(result), state="complete")
         st.session_state.messages.append({"role": "assistant", "content": result})
         render_answer(result, len(st.session_state.messages) - 1)
+
+
+def answered_label(result: dict[str, Any]) -> str:
+    return f"Answered in {result['latency_ms'] / 1000:.1f}s"
 
 
 def progress_label(event: dict[str, Any]) -> str:
