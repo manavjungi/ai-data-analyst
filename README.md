@@ -76,22 +76,6 @@ uv run streamlit run src/analyst/ui/app.py                                      
 
 There is also a terminal chat: `uv run analyst` (or `uv run analyst path/to/file.csv`).
 
-### Deploy on Render (free)
-
-`render.yaml` describes both services, so Render can create them in one step.
-
-1. In the [Render dashboard](https://dashboard.render.com), choose **New → Blueprint** and connect this repository.
-2. When asked for values, enter your `LLM_API_KEY` and set `API_URL` to
-   `https://ai-data-analyst-api.onrender.com`.
-3. Apply. The first build takes several minutes. When both services are live, open the API service:
-   if its URL differs from the one you entered (Render adds a suffix when a name is taken), update
-   `API_URL` on the UI service under **Environment**. It redeploys automatically.
-4. Open the UI service's URL.
-
-On the free plan each service has 512 MB of RAM (in a local simulation with the same limits the API
-peaked at about 330 MB) and sleeps after 15 minutes without traffic, so the first visit after a pause
-takes about a minute to wake up. The API key is stored only in Render's environment settings.
-
 ### Configuration
 
 All settings are environment variables (or `.env`); see [.env.example](.env.example).
