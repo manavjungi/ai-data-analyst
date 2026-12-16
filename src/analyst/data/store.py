@@ -6,7 +6,7 @@ import duckdb
 import pandas as pd
 
 from analyst.data.validation import ValidatedCSV
-from analyst.errors import DataStoreError, QueryError
+from analyst.errors import DataStoreError, QueryError, TableNotFoundError
 
 log = logging.getLogger(__name__)
 
@@ -69,7 +69,7 @@ class DataStore:
     def get_table(self, name: str) -> TableInfo:
         if name not in self._tables:
             known = ", ".join(self._tables) or "none"
-            raise DataStoreError(f"No table named '{name}'. Tables: {known}.")
+            raise TableNotFoundError(f"No table named '{name}'. Tables: {known}.")
         return self._tables[name]
 
     def add_table(self, upload: ValidatedCSV) -> TableInfo:

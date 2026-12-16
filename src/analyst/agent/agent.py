@@ -1,8 +1,9 @@
 import json
 import logging
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Literal
 
 from analyst.agent.prompts import STEP_LIMIT_PROMPT, build_system_prompt
 from analyst.agent.tools import ChartArtifact, QueryArtifact, ToolRegistry
@@ -10,6 +11,17 @@ from analyst.data.store import DataStore
 from analyst.llm.client import ChatModel, LLMReply, Message, Usage
 
 log = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class AgentEvent:
+    kind: Literal["thinking", "tool_started", "tool_finished"]
+    tool: str = ""
+    detail: str = ""
+    ok: bool = True
+
+
+EventHandler = Callable[[AgentEvent], None]
 
 
 @dataclass(frozen=True)
@@ -63,7 +75,9 @@ class Agent:
     def reset(self) -> None:
         self._history.clear()
 
-    def ask(self, question: str) -> AgentResponse:
+    def ask(self, question: str, on_event: EventHandler | None = None) -> AgentResponse:
+        """Answer a question. `on_event` receives progress events while the agent works."""
+        emit = _safe_handler(on_event)
         start = time.perf_counter()
         response = AgentResponse(answer="")
         messages: list[Message] = [
@@ -72,7 +86,8 @@ class Agent:
             {"role": "user", "content": question},
         ]
 
-        for _ in range(self._max_steps):
+        for step in range(self._max_steps):
+            emit(AgentEvent("thinking", detail="Planning" if step == 0 else "Reviewing results"))
             reply = self._llm.chat(messages, self._tools.specs)
             self._record(response, reply)
             messages.append(reply.message)
@@ -80,10 +95,11 @@ class Agent:
                 response.answer = (reply.content or "").strip()
                 break
             for call in reply.tool_calls:
+                arguments = _parse_arguments(call.arguments)
+                emit(AgentEvent("tool_started", call.name, str(arguments.get("purpose", ""))))
                 result = self._tools.execute(call)
-                response.steps.append(
-                    Step(call.name, _parse_arguments(call.arguments), result.ok, result.content)
-                )
+                emit(AgentEvent("tool_finished", call.name, ok=result.ok))
+                response.steps.append(Step(call.name, arguments, result.ok, result.content))
                 if result.artifact is not None:
                     response.artifacts.append(result.artifact)
                 messages.append(
@@ -128,6 +144,18 @@ class Agent:
     def _record(response: AgentResponse, reply: LLMReply) -> None:
         response.usage += reply.usage
         response.models.append(reply.model)
+
+
+def _safe_handler(handler: EventHandler | None) -> EventHandler:
+    def emit(event: AgentEvent) -> None:
+        if handler is None:
+            return
+        try:
+            handler(event)
+        except Exception:
+            log.exception("event handler failed")
+
+    return emit
 
 
 def _parse_arguments(raw: str) -> dict[str, Any]:

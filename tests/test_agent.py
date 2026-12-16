@@ -159,3 +159,24 @@ def test_anomaly_requests_produce_an_anomaly_report(store):
     assert response.usage.calls == 2
     assert isinstance(response.artifacts[0], AnomalyArtifact)
     assert "Extreme anomalies (11):" in llm.requests[1]["messages"][-1]["content"]
+
+
+def test_progress_events_are_emitted_and_handler_errors_are_contained(store):
+    events = []
+    agent, _ = make_agent(
+        store, [sql_call(REVENUE_BY_REGION, purpose="by region"), text_reply("ok")]
+    )
+    response = agent.ask("q", on_event=events.append)
+    assert [(e.kind, e.tool, e.detail) for e in events] == [
+        ("thinking", "", "Planning"),
+        ("tool_started", "run_sql", "by region"),
+        ("tool_finished", "run_sql", ""),
+        ("thinking", "", "Reviewing results"),
+    ]
+    assert response.answer == "ok"
+
+    def broken(event):
+        raise RuntimeError("boom")
+
+    agent, _ = make_agent(store, [text_reply("still answers")])
+    assert agent.ask("q", on_event=broken).answer == "still answers"

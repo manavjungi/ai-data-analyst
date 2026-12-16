@@ -1,11 +1,16 @@
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+PROJECT_DIR = Path(__file__).resolve().parents[2]
+
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=PROJECT_DIR / ".env", env_file_encoding="utf-8", extra="ignore"
+    )
 
     llm_api_key: SecretStr = SecretStr("")
     llm_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
@@ -24,6 +29,10 @@ class Settings(BaseSettings):
     query_max_rows: int = Field(default=1000, gt=0)
     query_timeout_s: float = Field(default=10.0, gt=0)
     db_memory_limit: str = "1GB"
+
+    session_ttl_minutes: int = Field(default=60, gt=0)
+    max_sessions: int = Field(default=50, gt=0)
+    samples_dir: Path = PROJECT_DIR / "data" / "samples"
 
     log_level: str = "INFO"
     log_json: bool = False

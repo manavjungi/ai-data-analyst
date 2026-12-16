@@ -13,8 +13,20 @@ class CSVValidationError(AnalystError):
     """An uploaded file was rejected."""
 
 
+class NotFoundError(AnalystError):
+    """A requested resource (session, table) does not exist."""
+
+
 class DataStoreError(AnalystError):
     """A table operation failed."""
+
+
+class TableNotFoundError(DataStoreError, NotFoundError):
+    """A table name did not match any loaded table."""
+
+
+class SessionBusyError(AnalystError):
+    """The session is already handling another request."""
 
 
 class QueryError(AnalystError):
