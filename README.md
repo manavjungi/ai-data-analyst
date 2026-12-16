@@ -89,22 +89,23 @@ All settings are environment variables (or `.env`); see [.env.example](.env.exam
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TD
     user([User]) --> ui[Streamlit UI]
     ui -- "HTTP + Server-Sent Events" --> api[FastAPI backend]
-    api --> sessions[Session manager]
+    api --> sessions[Session manager: one sandboxed DuckDB + agent per user]
     sessions --> agent[Agent loop]
-    agent <--> llm[(LLM: Gemini or any<br/>OpenAI-compatible API)]
-    agent --> sql[run_sql]
-    agent --> chart[create_chart]
-    agent --> anomalies[detect_anomalies]
-    agent --> quality[check_data_quality]
-    sql --> guard[SQL guard]
+    agent <--> llm[(LLM: Gemini or any OpenAI-compatible API)]
+    agent --> tools{{Tools}}
+    tools --> sql[run_sql]
+    tools --> chart[create_chart]
+    tools --> anomalies[detect_anomalies]
+    tools --> quality[check_data_quality]
+    sql --> guard[SQL guard: read-only SELECT only]
     chart --> guard
-    guard --> db[(DuckDB per session<br/>sandboxed)]
+    guard --> db[(DuckDB, no file or network access)]
     anomalies --> db
     quality --> db
-    agent --> check[Number self-check]
+    agent --> check[Number self-check before answering]
 ```
 
 1. The **UI** talks to the backend only over HTTP, so either side can be replaced or scaled on its own.
