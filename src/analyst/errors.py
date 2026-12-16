@@ -10,12 +10,16 @@ class AnalystError(Exception):
 
 
 class CSVValidationError(AnalystError):
-    """An uploaded file was rejected (wrong type, empty, unparseable, too big...)."""
+    """An uploaded file was rejected."""
 
 
 class DataStoreError(AnalystError):
-    """A table operation failed (limit reached, unknown table...)."""
+    """A table operation failed."""
 
 
 class QueryError(AnalystError):
-    """A SQL query failed. The message is fed back to the LLM so it can fix its query."""
+    """A SQL query was rejected or failed."""
+
+
+class LLMError(AnalystError):
+    """The LLM provider could not produce a response."""

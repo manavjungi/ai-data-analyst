@@ -1,18 +1,8 @@
-"""Logging setup: readable text in development, one JSON object per line in production.
-
-JSON output lets log platforms filter and aggregate on the fields passed via `extra=`.
-
-Usage:
-    log = logging.getLogger(__name__)
-    log.info("table loaded", extra={"table": "sales", "rows": 5000})
-"""
-
 import json
 import logging
 import sys
 from datetime import UTC, datetime
 
-# Attributes every LogRecord has. Anything else on a record came from `extra=`.
 _STANDARD_ATTRS = set(logging.LogRecord("", 0, "", 0, "", (), None).__dict__) | {"message"}
 
 
@@ -47,11 +37,10 @@ class TextFormatter(logging.Formatter):
 
 
 def setup_logging(level: str = "INFO", json_output: bool = False) -> None:
-    # Windows consoles default to cp1252 and crash on characters like € or →. Force UTF-8.
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(JsonFormatter() if json_output else TextFormatter())
     root = logging.getLogger()
-    root.handlers[:] = [handler]  # replace, so calling this twice doesn't duplicate lines
+    root.handlers[:] = [handler]
     root.setLevel(level.upper())

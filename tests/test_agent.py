@@ -1,0 +1,110 @@
+import pytest
+from fakes import FakeLLM, sql_call, text_reply
+
+from analyst.agent.agent import Agent
+from analyst.agent.prompts import STEP_LIMIT_PROMPT
+from analyst.agent.tools import RunSQLTool, ToolRegistry
+
+REVENUE_BY_REGION = "SELECT region, SUM(revenue) AS revenue FROM sales GROUP BY 1 ORDER BY 2 DESC"
+
+
+def make_agent(store, replies, **kwargs) -> tuple[Agent, FakeLLM]:
+    llm = FakeLLM(replies)
+    agent = Agent(store, llm, ToolRegistry([RunSQLTool(store)]), **kwargs)
+    return agent, llm
+
+
+def test_answers_using_a_query(store):
+    agent, llm = make_agent(store, [sql_call(REVENUE_BY_REGION), text_reply("West is highest.")])
+
+    response = agent.ask("Which region has the highest revenue?")
+
+    assert response.answer == "West is highest."
+    assert len(response.steps) == 1 and response.steps[0].ok
+    assert response.queries[0].df["region"].iloc[0] == "West"
+    assert response.usage.calls == 2
+    tool_message = llm.requests[1]["messages"][-1]
+    assert tool_message["role"] == "tool" and "West" in tool_message["content"]
+
+
+def test_system_prompt_contains_the_schema(store):
+    agent, llm = make_agent(store, [text_reply("ok")])
+    agent.ask("hi")
+    system = llm.requests[0]["messages"][0]
+    assert system["role"] == "system"
+    assert "Table sales (6,899 rows" in system["content"]
+
+
+def test_failed_query_error_is_sent_back_so_the_llm_can_fix_it(store):
+    agent, llm = make_agent(
+        store,
+        [
+            sql_call("SELECT revenu FROM sales", call_id="c1"),
+            sql_call(REVENUE_BY_REGION, call_id="c2"),
+            text_reply("West."),
+        ],
+    )
+
+    response = agent.ask("Top region?")
+
+    assert [s.ok for s in response.steps] == [False, True]
+    error_message = llm.requests[1]["messages"][-1]
+    assert error_message["tool_call_id"] == "c1"
+    assert error_message["content"].startswith("Error:") and "revenu" in error_message["content"]
+    assert response.answer == "West."
+
+
+def test_destructive_sql_is_blocked_and_data_survives(store):
+    agent, _ = make_agent(store, [sql_call("DROP TABLE sales"), text_reply("Refused.")])
+    response = agent.ask("Delete the sales table")
+    assert not response.steps[0].ok
+    assert "sales" in store.table_names
+
+
+def test_step_limit_forces_a_final_answer_without_tools(store):
+    agent, llm = make_agent(
+        store,
+        [sql_call(REVENUE_BY_REGION), sql_call(REVENUE_BY_REGION), text_reply("Partial answer.")],
+        max_steps=2,
+    )
+
+    response = agent.ask("Analyse everything")
+
+    assert response.answer == "Partial answer."
+    final_request = llm.requests[-1]
+    assert final_request["tool_choice"] == "none"
+    assert final_request["messages"][-1]["content"] == STEP_LIMIT_PROMPT
+
+
+def test_follow_up_questions_see_previous_answer_and_sql(store):
+    agent, llm = make_agent(
+        store,
+        [
+            sql_call(REVENUE_BY_REGION, purpose="revenue by region"),
+            text_reply("West."),
+            text_reply("Here is the SQL."),
+        ],
+    )
+    agent.ask("Which region has the highest revenue?")
+    agent.ask("Generate SQL for this analysis.")
+
+    messages = llm.requests[-1]["messages"]
+    assert messages[1] == {"role": "user", "content": "Which region has the highest revenue?"}
+    assert "[SQL executed for this answer]" in messages[2]["content"]
+    assert REVENUE_BY_REGION in messages[2]["content"]
+    assert messages[-1] == {"role": "user", "content": "Generate SQL for this analysis."}
+
+
+@pytest.mark.parametrize(("turns", "expected_messages"), [(1, 2), (0, 0)])
+def test_history_is_limited_to_recent_turns(store, turns, expected_messages):
+    agent, _ = make_agent(store, [text_reply("a"), text_reply("b")], history_turns=turns)
+    agent.ask("first")
+    agent.ask("second")
+    assert len(agent.history) == expected_messages
+
+
+def test_reset_clears_history(store):
+    agent, _ = make_agent(store, [text_reply("a")])
+    agent.ask("first")
+    agent.reset()
+    assert agent.history == []

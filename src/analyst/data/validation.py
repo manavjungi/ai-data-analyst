@@ -1,22 +1,3 @@
-"""Validate and clean an uploaded CSV before it reaches the database.
-
-The pipeline, in order (each step either fixes something and records a warning, or rejects
-the file with a CSVValidationError whose message tells the user what to do):
-
-  1. File checks     .csv extension, not empty, under the size limit, not a binary file
-  2. Decode          bytes -> text, trying UTF-8 then Windows/Latin encodings
-  3. Sniff delimiter  , ; tab or |
-  4. Parse           pandas.read_csv, strict: malformed rows reject the file
-  5. Clean columns   SQL-friendly snake_case names, unique, no reserved words
-  6. Drop empties    fully empty columns and rows
-  7. Infer types     "$1,200" -> 1200.0, "15/01/2024" -> datetime
-  8. Quality notes   duplicate rows, mostly-empty columns
-
-Design choice: be strict about structure (we never silently drop malformed rows, since that
-would quietly change the user's answers) but forgiving about formatting (we clean names,
-currency symbols and date formats automatically, and say so in warnings).
-"""
-
 import csv
 import io
 import re
@@ -28,13 +9,10 @@ import pandas as pd
 from analyst.errors import CSVValidationError
 
 DELIMITERS = ",;\t|"
-# utf-8-sig handles the invisible byte-order mark Excel adds. cp1252 is Excel's default on
-# Windows (handles €, smart quotes). latin-1 maps every byte, so it never fails: last resort.
 ENCODINGS = ("utf-8-sig", "cp1252", "latin-1")
-TYPE_MATCH_THRESHOLD = 0.95  # convert a text column only if >=95% of its values fit the type
+TYPE_MATCH_THRESHOLD = 0.95
 SAMPLE_CHARS = 64_000
 
-# Words that break unquoted SQL if used as column names (LLMs often forget to quote them).
 SQL_RESERVED = {
     "all",
     "and",
@@ -85,7 +63,7 @@ DATE_FORMATS = (
 )
 _SWAPPED_DAY_MONTH = {"%d/%m/%Y": "%m/%d/%Y", "%d/%m/%Y %H:%M": "%m/%d/%Y %H:%M"}
 _CURRENCY_OR_SPACE = re.compile(r"[\s$€£₹]")
-_THOUSANDS = re.compile(r"^-?\d{1,3}(,\d{3})+(\.\d+)?$")  # 1,234,567.89 (not 1,5)
+_THOUSANDS = re.compile(r"^-?\d{1,3}(,\d{3})+(\.\d+)?$")
 
 
 @dataclass
@@ -95,7 +73,7 @@ class ValidatedCSV:
     df: pd.DataFrame
     encoding: str
     delimiter: str
-    column_renames: dict[str, str] = field(default_factory=dict)  # original -> cleaned
+    column_renames: dict[str, str] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
 
 
@@ -141,9 +119,6 @@ def to_identifier(name: str, fallback: str) -> str:
     return ident
 
 
-# --- 1-4: getting from bytes to a DataFrame -------------------------------------------------
-
-
 def _check_file(filename: str, raw: bytes, max_bytes: int) -> None:
     if PurePath(filename).suffix.lower() != ".csv":
         raise CSVValidationError(f"'{filename}' isn't a .csv file.")
@@ -154,7 +129,6 @@ def _check_file(filename: str, raw: bytes, max_bytes: int) -> None:
             f"'{filename}' is {len(raw) / 1_048_576:.1f} MB; the limit is "
             f"{max_bytes / 1_048_576:.0f} MB."
         )
-    # Excel .xlsx files are ZIP archives (start with "PK"); text files never contain NUL bytes.
     if raw.startswith(b"PK\x03\x04") or b"\x00" in raw[:8192]:
         raise CSVValidationError(
             f"'{filename}' looks like a binary file (maybe Excel). Export it as CSV first."
@@ -174,25 +148,20 @@ def _sniff_delimiter(text: str) -> str:
     try:
         return csv.Sniffer().sniff(text[:SAMPLE_CHARS], delimiters=DELIMITERS).delimiter
     except csv.Error:
-        return ","  # Sniffer gives up on single-column files; comma is the safe default
+        return ","
 
 
 def _parse(text: str, delimiter: str, filename: str) -> pd.DataFrame:
-    # European CSVs separate fields with ';' because ',' is their decimal mark ("1,5" = 1.5).
     decimal = "," if delimiter == ";" else "."
     try:
         df = pd.read_csv(io.StringIO(text), sep=delimiter, decimal=decimal, skipinitialspace=True)
     except pd.errors.EmptyDataError as e:
         raise CSVValidationError(f"'{filename}' has no columns.") from e
     except pd.errors.ParserError as e:
-        # pandas says e.g. "Expected 5 fields in line 12, saw 7". Pass that on.
         raise CSVValidationError(f"'{filename}' has malformed rows: {e}".strip()) from e
     if df.empty:
         raise CSVValidationError(f"'{filename}' has a header but no data rows.")
     return df
-
-
-# --- 5-8: cleaning ----------------------------------------------------------------------------
 
 
 def _clean_columns(df: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, str]]:
@@ -200,11 +169,10 @@ def _clean_columns(df: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, str]]:
     new_names, renames = [], {}
     for i, original in enumerate(df.columns):
         original = str(original)
-        # pandas names blank headers "Unnamed: 3"; treat them as blank.
         base = "" if original.startswith("Unnamed:") else original
         name = to_identifier(base, fallback=f"column_{i + 1}")
         candidate, n = name, 2
-        while candidate in seen:  # duplicates -> amount, amount_2, amount_3
+        while candidate in seen:
             candidate, n = f"{name}_{n}", n + 1
         seen.add(candidate)
         new_names.append(candidate)
@@ -243,13 +211,12 @@ def _try_numeric(s: pd.Series) -> pd.Series | None:
     parsed = pd.to_numeric(cleaned, errors="coerce")
     if parsed.notna().mean() < TYPE_MATCH_THRESHOLD:
         return None
-    return parsed.reindex(s.index)  # missing values stay missing
+    return parsed.reindex(s.index)
 
 
 def _try_datetime(s: pd.Series) -> tuple[pd.Series, str] | None:
     """Try common date formats in order; return the first that fits nearly all values."""
     values = s.dropna().astype(str).str.strip()
-    # Cheap pre-filter: dates contain digits and are short. Skips free-text columns quickly.
     if values.empty:
         return None
     looks_like_date = values.str.match(r"^(?=.*\d).{6,30}$").mean()
@@ -258,7 +225,6 @@ def _try_datetime(s: pd.Series) -> tuple[pd.Series, str] | None:
     for fmt in DATE_FORMATS:
         parsed = pd.to_datetime(values, format=fmt, errors="coerce")
         if parsed.notna().mean() >= TYPE_MATCH_THRESHOLD:
-            # 03/04/2024: is that 3 April or March 4? If the swapped format also fits, say so.
             swapped = _SWAPPED_DAY_MONTH.get(fmt)
             if swapped and pd.to_datetime(values, format=swapped, errors="coerce").notna().all():
                 fmt += ", ambiguous: assumed day before month"
@@ -270,7 +236,7 @@ def _infer_types(df: pd.DataFrame, warnings: list[str]) -> pd.DataFrame:
     df = df.copy()
     for col in df.columns:
         if not _is_text(df[col]):
-            continue  # pandas already parsed it as a number/bool
+            continue
         before_nulls = int(df[col].isna().sum())
         if (numeric := _try_numeric(df[col])) is not None:
             df[col], kind = numeric, "number"

@@ -5,8 +5,6 @@ from conftest import MB, csv, load_sample
 from analyst.data.validation import to_identifier, validate_csv
 from analyst.errors import CSVValidationError
 
-# --- files we must reject, with a helpful message --------------------------------------------
-
 
 @pytest.mark.parametrize(
     ("filename", "raw", "message"),
@@ -29,9 +27,6 @@ def test_rejects_oversized_file():
         validate_csv("big.csv", b"a\n" + b"1\n" * 1000, max_bytes=100)
 
 
-# --- files we accept and repair --------------------------------------------------------------
-
-
 def test_sample_sales_file_loads_with_dates_parsed():
     v = load_sample("sales")
     assert v.table_name == "sales"
@@ -47,7 +42,7 @@ def test_detects_semicolon_delimiter():
 
 
 def test_falls_back_to_windows_encoding_and_warns():
-    v = csv("item,price\nCafé,5\n", encoding="cp1252")  # é is invalid UTF-8 in cp1252 bytes
+    v = csv("item,price\nCafé,5\n", encoding="cp1252")
     assert v.encoding == "cp1252"
     assert v.df["item"][0] == "Café"
     assert any("isn't UTF-8" in w for w in v.warnings)
@@ -65,7 +60,6 @@ def test_converts_currency_and_thousands_separators():
 
 
 def test_reads_european_decimal_commas():
-    # ';'-separated files use ',' as the decimal mark: "1,5" is 1.5, and must never become 15.
     v = csv("price;qty\n1,5;2\n2,25;3\n")
     assert v.df["price"].tolist() == [1.5, 2.25]
     assert v.df["qty"].tolist() == [2, 3]

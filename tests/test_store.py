@@ -24,7 +24,7 @@ def test_join_across_files(store):
 
 
 def test_results_are_capped_and_flagged_as_truncated(store):
-    result = store.query("SELECT * FROM sales")  # store fixture has max_rows=100
+    result = store.query("SELECT * FROM sales")
     assert len(result.df) == 100
     assert result.truncated
     assert not store.query("SELECT * FROM products").truncated
@@ -54,18 +54,22 @@ def test_drop_table(store):
         store.drop_table("products")
 
 
-# --- security layer 1: the database itself refuses to touch files ---------------------------
-
-
 @pytest.mark.parametrize(
     "sql",
     [
-        "SELECT * FROM read_csv('pyproject.toml')",  # read a file on the server
-        "COPY sales TO 'stolen.csv'",  # write a file
-        "SET enable_external_access = true",  # turn the protection back off
-        "INSTALL httpfs",  # download an extension
+        "SELECT * FROM read_csv('pyproject.toml')",
+        "COPY sales TO 'stolen.csv'",
+        "SET enable_external_access = true",
+        "INSTALL httpfs",
     ],
 )
 def test_sql_cannot_escape_the_sandbox(store, sql):
     with pytest.raises(QueryError):
         store.query(sql)
+
+
+def test_slow_queries_are_interrupted_and_the_store_recovers():
+    s = DataStore(query_timeout_s=0.3)
+    with pytest.raises(QueryError, match="time limit"):
+        s.query("SELECT SUM(a.range * b.range) FROM range(200000) a, range(200000) b")
+    assert s.query("SELECT 42 AS x").df["x"].iloc[0] == 42

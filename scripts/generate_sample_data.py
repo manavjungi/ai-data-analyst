@@ -13,17 +13,17 @@ PRODUCTS = [
     ("P002", "Laptop Air 13", "Electronics", 999.0, 720.0, 7, 1),
     ("P003", "4K Monitor 27", "Electronics", 349.0, 240.0, 8, 2),
     ("P004", "Wireless Mouse", "Accessories", 29.0, 12.0, 10, 4),
-    ("P005", "Wired Mouse Basic", "Accessories", 12.0, 6.0, 6, 5),  # declines in 2025
+    ("P005", "Wired Mouse Basic", "Accessories", 12.0, 6.0, 6, 5),
     ("P006", "Mechanical Keyboard", "Accessories", 89.0, 45.0, 8, 2),
     ("P007", "USB-C Hub", "Accessories", 49.0, 22.0, 9, 3),
     ("P008", "Noise-Cancelling Headset", "Electronics", 199.0, 120.0, 7, 2),
     ("P009", "Ergonomic Chair", "Furniture", 449.0, 300.0, 5, 1),
     ("P010", "Standing Desk", "Furniture", 599.0, 410.0, 4, 1),
-    ("P011", "Desk Organizer Classic", "Office Supplies", 19.0, 11.0, 1, 2),  # underperformer
+    ("P011", "Desk Organizer Classic", "Office Supplies", 19.0, 11.0, 1, 2),
     ("P012", "Printer Paper (Box)", "Office Supplies", 39.0, 25.0, 9, 6),
     ("P013", "Whiteboard 120cm", "Office Supplies", 129.0, 80.0, 3, 1),
     ("P014", "Webcam HD", "Electronics", 79.0, 40.0, 6, 2),
-    ("P015", "Filing Cabinet", "Furniture", 259.0, 190.0, 1, 1),  # underperformer
+    ("P015", "Filing Cabinet", "Furniture", 259.0, 190.0, 1, 1),
 ]
 REGIONS, REGION_W = ["West", "North", "East", "South", "Central"], [0.28, 0.22, 0.20, 0.17, 0.13]
 SEGMENTS, SEGMENT_W = ["Enterprise", "SMB", "Consumer"], [0.2, 0.45, 0.35]
@@ -106,7 +106,7 @@ def make_customers(rng: np.random.Generator, n: int = 150) -> pd.DataFrame:
 def _order(rng, day, customers, cust_w, prod_w) -> dict:
     idx = rng.choice(len(PRODUCTS), p=prod_w)
     if PRODUCTS[idx][0] == "P005" and day.year == 2025 and rng.random() < 0.7:
-        idx = rng.choice(len(PRODUCTS), p=prod_w)  # Wired Mouse Basic loses buyers in 2025
+        idx = rng.choice(len(PRODUCTS), p=prod_w)
     pid, _, _, price, _, _, typical_qty = PRODUCTS[idx]
     qty = 1 + int(rng.poisson(typical_qty))
     discount = float(rng.choice([0, 0, 0, 0.05, 0.1, 0.15, 0.2]))
@@ -122,7 +122,6 @@ def _order(rng, day, customers, cust_w, prod_w) -> dict:
 
 
 def make_sales(rng: np.random.Generator, customers: pd.DataFrame) -> pd.DataFrame:
-    # Pareto-like customer weights: a few big customers buy most (makes "top 5" interesting).
     cust_w = 1 / np.arange(1, len(customers) + 1) ** 0.9
     cust_w = rng.permutation(cust_w / cust_w.sum())
     prod_w = np.array([p[5] for p in PRODUCTS], dtype=float)
@@ -131,22 +130,20 @@ def make_sales(rng: np.random.Generator, customers: pd.DataFrame) -> pd.DataFram
     days = pd.date_range(START, END, freq="D")
     rows = []
     for t, day in enumerate(days):
-        growth = 1 + 0.25 * t / len(days)  # business grows ~25% over two years
+        growth = 1 + 0.25 * t / len(days)
         n_orders = rng.poisson(8 * MONTH_SEASON[day.month] * growth)
         if day == SPIKE_DAY:
-            n_orders += 55  # planted anomaly: order-volume spike
+            n_orders += 55
         rows += [_order(rng, day, customers, cust_w, prod_w) for _ in range(n_orders)]
     sales = pd.DataFrame(rows)
 
-    # --- Planted anomalies (documented in data/samples/README.md) ---
     picks = rng.choice(len(sales), 10, replace=False)
-    sales.loc[picks[:5], "quantity"] *= 45  # 5 bulk orders, far larger than normal
-    sales.loc[picks[5:7], "quantity"] = -sales.loc[picks[5:7], "quantity"]  # data-entry errors
-    sales.loc[picks[7:10], "unit_price"] *= 10  # 3 pricing errors
+    sales.loc[picks[:5], "quantity"] *= 45
+    sales.loc[picks[5:7], "quantity"] = -sales.loc[picks[5:7], "quantity"]
+    sales.loc[picks[7:10], "unit_price"] *= 10
 
     sales["revenue"] = (sales.quantity * sales.unit_price * (1 - sales.discount)).round(2)
 
-    # --- Planted data-quality issues ---
     sales.loc[rng.choice(len(sales), 90, replace=False), "discount"] = np.nan
     sales.loc[rng.choice(len(sales), 30, replace=False), "region"] = None
 
