@@ -1,0 +1,151 @@
+customer_id,customer_name,segment,country,signup_date
+C0001,Iron Traders,Consumer,Germany,2023-11-22
+C0002,Delta Traders,SMB,Germany,2023-04-08
+C0003,Delta Partners,SMB,Singapore,2022-12-06
+C0004,Crest Solutions,SMB,UAE,2021-08-12
+C0005,Vertex Supplies,Consumer,UAE,2021-07-22
+C0006,Juniper Supplies,Consumer,Germany,2023-08-18
+C0007,Nimbus Systems,Enterprise,India,2021-10-21
+C0008,Apex Retail,Enterprise,United States,2023-10-12
+C0009,Quartz Partners,SMB,Singapore,2022-02-27
+C0010,Summit Systems,Enterprise,India,2021-12-01
+C0011,Evergreen Ventures,Consumer,Singapore,2021-10-22
+C0012,Maple Ventures,SMB,UAE,2023-06-14
+C0013,Redwood Systems,Enterprise,United Kingdom,2021-10-19
+C0014,Juniper Traders,Consumer,UAE,2023-09-19
+C0015,Evergreen Traders,Enterprise,Singapore,2022-09-22
+C0016,Tidal Partners,SMB,India,2022-11-05
+C0017,Iron Works,Enterprise,India,2023-03-23
+C0018,Vertex Retail,Enterprise,Germany,2023-12-13
+C0019,Oak Solutions,Enterprise,Singapore,2022-02-06
+C0020,Summit Supplies,Enterprise,India,2023-03-05
+C0021,Juniper Labs,Enterprise,Germany,2022-05-16
+C0022,Nimbus Partners,Enterprise,India,2022-12-28
+C0023,Cedar Group,SMB,Germany,2023-01-30
+C0024,Granite Labs,Consumer,Germany,2021-10-26
+C0025,Quartz Retail,SMB,India,2023-10-08
+C0026,Granite Solutions,SMB,UAE,2022-03-10
+C0027,Harbor Partners,SMB,Singapore,2022-02-28
+C0028,Summit Group,Consumer,Singapore,2023-01-25
+C0029,Horizon Group,Consumer,India,2023-05-10
+C0030,Iron Systems,Enterprise,United Kingdom,2023-12-28
+C0031,Falcon Ventures,Enterprise,United Kingdom,2021-09-10
+C0032,Nimbus Group,SMB,United States,2021-09-01
+C0033,Juniper Retail,SMB,India,2023-05-30
+C0034,Vertex Traders,SMB,Singapore,2023-12-04
+C0035,Redwood Group,SMB,UAE,2023-09-13
+C0036,Vertex Solutions,Enterprise,UAE,2023-11-02
+C0037,Oak Supplies,SMB,United Kingdom,2021-12-14
+C0038,Vertex Systems,SMB,India,2021-10-21
+C0039,Delta Systems,Enterprise,Singapore,2023-08-17
+C0040,Lumen Ventures,Consumer,United Kingdom,2022-02-28
+C0041,Nimbus Ventures,Enterprise,Germany,2023-07-24
+C0042,Evergreen Supplies,Consumer,Singapore,2023-02-05
+C0043,Falcon Partners,Enterprise,India,2022-07-11
+C0044,Apex Works,Consumer,India,2022-03-25
+C0045,Tidal Group,Consumer,India,2021-11-05
+C0046,Nimbus Works,Consumer,India,2023-11-22
+C0047,Falcon Group,Consumer,India,2023-07-09
+C0048,Tidal Solutions,Consumer,UAE,2023-04-24
+C0049,Maple Systems,SMB,Germany,2023-03-28
+C0050,Lumen Traders,Consumer,Singapore,2021-07-17
+C0051,Bright Partners,Enterprise,UAE,2022-02-01
+C0052,Iron Solutions,SMB,Singapore,2023-03-19
+C0053,Falcon Traders,SMB,United Kingdom,2021-08-10
+C0054,Lumen Labs,Consumer,United Kingdom,2022-10-09
+C0055,Harbor Systems,SMB,Singapore,2022-10-08
+C0056,Oak Traders,SMB,United Kingdom,2022-12-07
+C0057,Quartz Group,SMB,India,2023-08-25
+C0058,Cedar Works,SMB,UAE,2021-09-13
+C0059,Vertex Ventures,Enterprise,UAE,2023-12-20
+C0060,Quartz Ventures,SMB,Singapore,2023-07-29
+C0061,Lumen Retail,SMB,Singapore,2023-06-09
+C0062,Horizon Supplies,SMB,India,2023-04-25
+C0063,Bright Solutions,SMB,UAE,2023-09-05
+C0064,Bright Traders,SMB,Singapore,2023-12-16
+C0065,Oak Group,SMB,UAE,2022-05-02
+C0066,Summit Labs,SMB,UAE,2021-08-12
+C0067,Cedar Retail,Consumer,Singapore,2023-09-14
+C0068,Apex Group,SMB,United States,2023-04-10
+C0069,Keystone Solutions,Consumer,India,2022-10-03
+C0070,Keystone Ventures,Consumer,United States,2021-09-19
+C0071,Bright Supplies,SMB,United Kingdom,2022-04-17
+C0072,Harbor Works,SMB,India,2022-02-11
+C0073,Bright Ventures,SMB,India,2022-07-27
+C0074,Summit Solutions,Consumer,UAE,2022-12-22
+C0075,Apex Ventures,Consumer,Germany,2023-07-06
+C0076,Horizon Labs,Consumer,Germany,2021-11-15
+C0077,Delta Ventures,SMB,UAE,2022-01-08
+C0078,Lumen Supplies,SMB,Germany,2023-12-10
+C0079,Summit Retail,SMB,Germany,2022-03-29
+C0080,Apex Partners,Consumer,India,2023-10-18
+C0081,Granite Group,SMB,Singapore,2022-03-07
+C0082,Eagle Works,Consumer,United States,2021-12-19
+C0083,Juniper Partners,Consumer,India,2023-09-06
+C0084,Iron Partners,Enterprise,UAE,2022-12-07
+C0085,Evergreen Labs,SMB,UAE,2023-09-12
+C0086,Juniper Systems,Enterprise,India,2022-08-09
+C0087,Iron Group,Consumer,United Kingdom,2021-09-19
+C0088,Maple Labs,Enterprise,India,2023-10-21
+C0089,Granite Supplies,Consumer,United Kingdom,2023-01-09
+C0090,Granite Partners,Enterprise,India,2021-08-09
+C0091,Bright Works,Consumer,UAE,2023-04-06
+C0092,Maple Supplies,Consumer,Germany,2023-09-05
+C0093,Delta Solutions,SMB,Singapore,2022-10-19
+C0094,Keystone Retail,Consumer,UAE,2022-10-01
+C0095,Apex Labs,Consumer,Germany,2022-05-15
+C0096,Cedar Labs,Consumer,Germany,2023-03-25
+C0097,Eagle Group,SMB,India,2021-08-24
+C0098,Harbor Group,SMB,India,2022-09-20
+C0099,Harbor Traders,Enterprise,Germany,2023-04-19
+C0100,Juniper Group,SMB,India,2021-08-20
+C0101,Crest Group,Enterprise,India,2021-09-21
+C0102,Delta Supplies,SMB,United Kingdom,2022-10-09
+C0103,Eagle Solutions,SMB,Singapore,2023-12-10
+C0104,Delta Labs,SMB,United States,2022-07-13
+C0105,Nimbus Traders,SMB,UAE,2022-08-20
+C0106,Falcon Solutions,Consumer,United States,2023-08-21
+C0107,Bright Group,Consumer,United Kingdom,2022-06-10
+C0108,Vertex Works,SMB,United States,2021-12-06
+C0109,Falcon Systems,SMB,India,2023-09-28
+C0110,Harbor Solutions,Consumer,UAE,2022-03-22
+C0111,Blue Labs,Enterprise,United Kingdom,2023-08-28
+C0112,Vertex Labs,Enterprise,United States,2022-02-27
+C0113,Lumen Solutions,Enterprise,Singapore,2022-12-20
+C0114,Keystone Group,Consumer,Germany,2023-12-27
+C0115,Apex Traders,SMB,United States,2021-08-15
+C0116,Pioneer Systems,Consumer,Germany,2023-08-05
+C0117,Nimbus Labs,Consumer,UAE,2022-07-14
+C0118,Granite Systems,SMB,United Kingdom,2023-07-22
+C0119,Pioneer Group,Consumer,Germany,2021-09-14
+C0120,Eagle Labs,Consumer,Singapore,2022-03-08
+C0121,Redwood Ventures,SMB,Germany,2022-01-08
+C0122,Falcon Labs,SMB,United States,2022-12-09
+C0123,Keystone Supplies,SMB,India,2022-11-07
+C0124,Cedar Ventures,Enterprise,United Kingdom,2022-06-10
+C0125,Keystone Partners,Enterprise,Singapore,2022-01-25
+C0126,Pioneer Works,Consumer,Germany,2021-11-30
+C0127,Quartz Solutions,SMB,United Kingdom,2023-12-16
+C0128,Tidal Retail,SMB,United States,2022-05-14
+C0129,Blue Retail,Consumer,Germany,2023-09-25
+C0130,Tidal Ventures,SMB,Germany,2023-04-17
+C0131,Redwood Supplies,Consumer,UAE,2021-12-16
+C0132,Apex Supplies,Consumer,United Kingdom,2023-05-21
+C0133,Falcon Supplies,SMB,Germany,2022-01-14
+C0134,Maple Solutions,SMB,United States,2022-11-11
+C0135,Lumen Group,Consumer,Singapore,2023-06-06
+C0136,Oak Ventures,Consumer,India,2023-03-07
+C0137,Oak Partners,Consumer,India,2022-09-11
+C0138,Maple Group,Enterprise,United States,2022-02-12
+C0139,Keystone Works,Consumer,Germany,2022-07-05
+C0140,Evergreen Group,SMB,UAE,2021-09-14
+C0141,Redwood Retail,Enterprise,United States,2021-11-12
+C0142,Horizon Ventures,SMB,Singapore,2022-02-22
+C0143,Redwood Partners,Consumer,United States,2022-07-08
+C0144,Horizon Partners,Enterprise,India,2023-04-16
+C0145,Falcon Retail,SMB,India,2022-12-26
+C0146,Iron Retail,Consumer,Singapore,2023-09-16
+C0147,Crest Supplies,SMB,India,2023-01-30
+C0148,Harbor Retail,SMB,Singapore,2021-09-20
+C0149,Granite Traders,SMB,United Kingdom,2022-12-14
+C0150,Blue Group,SMB,India,2023-09-21

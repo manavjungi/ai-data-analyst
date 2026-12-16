@@ -1,0 +1,35 @@
+# --- Secrets: never commit real keys ---------------------------------------
+.env
+.env.*
+!.env.example
+
+# --- Python-generated files ------------------------------------------------
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# --- Virtual environment (rebuilt by `uv sync` from uv.lock) ---------------
+.venv
+
+# --- Tool caches and test output -------------------------------------------
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Runtime data the app may create ---------------------------------------
+*.duckdb
+*.duckdb.wal
+uploads/
+logs/
+*.log
+
+# --- Editors and operating systems -----------------------------------------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

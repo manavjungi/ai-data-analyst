@@ -1,0 +1,16 @@
+product_id,product_name,category,list_price,unit_cost
+P001,Laptop Pro 14,Electronics,1299.0,950.0
+P002,Laptop Air 13,Electronics,999.0,720.0
+P003,4K Monitor 27,Electronics,349.0,240.0
+P004,Wireless Mouse,Accessories,29.0,12.0
+P005,Wired Mouse Basic,Accessories,12.0,6.0
+P006,Mechanical Keyboard,Accessories,89.0,45.0
+P007,USB-C Hub,Accessories,49.0,22.0
+P008,Noise-Cancelling Headset,Electronics,199.0,120.0
+P009,Ergonomic Chair,Furniture,449.0,300.0
+P010,Standing Desk,Furniture,599.0,410.0
+P011,Desk Organizer Classic,Office Supplies,19.0,11.0
+P012,Printer Paper (Box),Office Supplies,39.0,25.0
+P013,Whiteboard 120cm,Office Supplies,129.0,80.0
+P014,Webcam HD,Electronics,79.0,40.0
+P015,Filing Cabinet,Furniture,259.0,190.0
