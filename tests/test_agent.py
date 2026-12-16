@@ -103,14 +103,16 @@ def test_follow_up_questions_see_previous_answer_and_sql(store):
 
 @pytest.mark.parametrize(("turns", "expected_messages"), [(1, 2), (0, 0)])
 def test_history_is_limited_to_recent_turns(store, turns, expected_messages):
-    agent, _ = make_agent(store, [text_reply("a"), text_reply("b")], history_turns=turns)
+    agent, _ = make_agent(
+        store, [text_reply("First answer."), text_reply("Second answer.")], history_turns=turns
+    )
     agent.ask("first")
     agent.ask("second")
     assert len(agent.history) == expected_messages
 
 
 def test_reset_clears_history(store):
-    agent, _ = make_agent(store, [text_reply("a")])
+    agent, _ = make_agent(store, [text_reply("First answer.")])
     agent.ask("first")
     agent.reset()
     assert agent.history == []
@@ -180,3 +182,53 @@ def test_progress_events_are_emitted_and_handler_errors_are_contained(store):
 
     agent, _ = make_agent(store, [text_reply("still answers")])
     assert agent.ask("q", on_event=broken).answer == "still answers"
+
+
+def test_unverified_numbers_trigger_one_self_check_that_can_fix_the_answer(store):
+    agent, llm = make_agent(
+        store,
+        [
+            sql_call(REVENUE_BY_REGION),
+            text_reply("West has $1,257,733.80, about 26.8% more."),
+            text_reply("West has $1,257,733.80."),
+        ],
+    )
+    response = agent.ask("Top region?")
+    assert response.answer == "West has $1,257,733.80."
+    assert response.self_checked and response.unverified_numbers == []
+    assert "26.8%" in llm.requests[-1]["messages"][-1]["content"]
+    assert agent.history[-1]["content"].startswith("West has $1,257,733.80.")
+
+
+def test_a_revision_that_is_not_better_is_discarded(store):
+    replies = [
+        sql_call(REVENUE_BY_REGION),
+        text_reply("About 26.8% more."),
+        text_reply("About 26.8% more, or $4,716,388.05 in total."),
+    ]
+    events = []
+    response = make_agent(store, replies)[0].ask("Top region?", on_event=events.append)
+    assert response.answer == "About 26.8% more."
+    assert not response.self_checked
+    assert response.unverified_numbers == ["26.8%"]
+    assert ("thinking", "Double-checking numbers") in [(e.kind, e.detail) for e in events]
+
+
+def test_self_check_can_be_disabled(store):
+    agent, llm = make_agent(
+        store, [sql_call(REVENUE_BY_REGION), text_reply("About 26.8% more.")], verify_numbers=False
+    )
+    response = agent.ask("Top region?")
+    assert not response.self_checked
+    assert response.unverified_numbers == ["26.8%"]
+    assert len(llm.requests) == 2
+
+
+def test_degenerate_final_reply_is_replaced_by_a_complete_answer(store):
+    agent, llm = make_agent(
+        store, [sql_call(REVENUE_BY_REGION), text_reply("5"), text_reply("West leads all regions.")]
+    )
+    response = agent.ask("Which products are underperforming?")
+    assert response.answer == "West leads all regions."
+    assert llm.requests[-1]["tool_choice"] == "none"
+    assert "incomplete" in llm.requests[-1]["messages"][-1]["content"]

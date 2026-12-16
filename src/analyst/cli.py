@@ -92,6 +92,10 @@ def print_response(response: AgentResponse) -> None:
             print(f"      -> {step.output}")
     for artifact in response.artifacts:
         print_artifact(artifact)
+    if response.self_checked:
+        print("  The agent re-checked numbers that were not in any query result.")
+    if response.unverified_numbers:
+        print(f"  Not found in any query result: {', '.join(response.unverified_numbers)}")
     usage = response.usage
     print(
         f"\n  {usage.calls} LLM call(s), {usage.total_tokens:,} tokens, "

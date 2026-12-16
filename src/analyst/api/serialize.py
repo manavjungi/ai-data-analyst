@@ -72,6 +72,8 @@ def chat_out(response: AgentResponse) -> ChatOut:
         ),
         models=list(dict.fromkeys(response.models)),
         latency_ms=response.latency_ms,
+        unverified_numbers=response.unverified_numbers,
+        self_checked=response.self_checked,
     )
 
 

@@ -108,6 +108,8 @@ class ChatOut(BaseModel):
     usage: UsageOut
     models: list[str]
     latency_ms: int
+    unverified_numbers: list[str] = []
+    self_checked: bool = False
 
 
 class HealthOut(BaseModel):

@@ -69,6 +69,17 @@ STEP_LIMIT_PROMPT = (
     "results you already have, and say clearly if the answer is incomplete."
 )
 
+INCOMPLETE_PROMPT = (
+    "Your previous reply was incomplete. Do not call any more tools. Write the full answer now "
+    "from the results you already have, in the required format."
+)
+
+VERIFY_PROMPT = (
+    "These numbers in your answer do not appear in any tool result: {numbers}. Recompute each "
+    "one with a tool (for example with SQL) or remove it if it cannot be computed. Then give the "
+    "complete corrected answer in the same format, without mentioning this check."
+)
+
 
 def build_system_prompt(schema: str) -> str:
     return SYSTEM_PROMPT.format(schema=schema)

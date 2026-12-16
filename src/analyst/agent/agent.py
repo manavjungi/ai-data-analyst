@@ -1,11 +1,18 @@
 import json
 import logging
+import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
-from analyst.agent.prompts import STEP_LIMIT_PROMPT, build_system_prompt
+from analyst.agent.grounding import check_grounding
+from analyst.agent.prompts import (
+    INCOMPLETE_PROMPT,
+    STEP_LIMIT_PROMPT,
+    VERIFY_PROMPT,
+    build_system_prompt,
+)
 from analyst.agent.tools import ChartArtifact, QueryArtifact, ToolRegistry
 from analyst.data.store import DataStore
 from analyst.llm.client import ChatModel, LLMReply, Message, Usage
@@ -40,6 +47,8 @@ class AgentResponse:
     usage: Usage = field(default_factory=Usage)
     models: list[str] = field(default_factory=list)
     latency_ms: int = 0
+    unverified_numbers: list[str] = field(default_factory=list)
+    self_checked: bool = False
 
     @property
     def queries(self) -> list[QueryArtifact]:
@@ -60,12 +69,16 @@ class Agent:
         tools: ToolRegistry,
         max_steps: int = 8,
         history_turns: int = 10,
+        verify_numbers: bool = True,
+        verify_steps: int = 3,
     ) -> None:
         self._store = store
         self._llm = llm
         self._tools = tools
         self._max_steps = max_steps
         self._history_turns = history_turns
+        self._verify_numbers = verify_numbers
+        self._verify_steps = verify_steps
         self._history: list[Message] = []
 
     @property
@@ -86,14 +99,48 @@ class Agent:
             {"role": "user", "content": question},
         ]
 
-        for step in range(self._max_steps):
-            emit(AgentEvent("thinking", detail="Planning" if step == 0 else "Reviewing results"))
+        response.answer = self._run(messages, response, emit, self._max_steps)
+        if not response.answer:
+            response.answer = self._force_answer(messages, response, STEP_LIMIT_PROMPT)
+        elif not _looks_like_answer(response.answer):
+            response.answer = self._force_answer(messages, response, INCOMPLETE_PROMPT)
+
+        response.unverified_numbers = self._unverified(question, response)
+        if response.unverified_numbers and self._verify_numbers:
+            self._self_check(messages, response, emit, question)
+
+        response.latency_ms = int((time.perf_counter() - start) * 1000)
+        self._remember(question, response)
+        log.info(
+            "question answered",
+            extra={
+                "steps": len(response.steps),
+                "failed_steps": sum(not s.ok for s in response.steps),
+                "llm_calls": response.usage.calls,
+                "total_tokens": response.usage.total_tokens,
+                "unverified_numbers": len(response.unverified_numbers),
+                "self_checked": response.self_checked,
+                "latency_ms": response.latency_ms,
+            },
+        )
+        return response
+
+    def _run(
+        self,
+        messages: list[Message],
+        response: AgentResponse,
+        emit: EventHandler,
+        steps: int,
+        first_label: str = "Planning",
+    ) -> str:
+        """Let the LLM call tools until it answers. Returns '' if the step budget runs out."""
+        for step in range(steps):
+            emit(AgentEvent("thinking", detail=first_label if step == 0 else "Reviewing results"))
             reply = self._llm.chat(messages, self._tools.specs)
             self._record(response, reply)
             messages.append(reply.message)
             if not reply.tool_calls:
-                response.answer = (reply.content or "").strip()
-                break
+                return (reply.content or "").strip()
             for call in reply.tool_calls:
                 arguments = _parse_arguments(call.arguments)
                 emit(AgentEvent("tool_started", call.name, str(arguments.get("purpose", ""))))
@@ -105,26 +152,43 @@ class Agent:
                 messages.append(
                     {"role": "tool", "tool_call_id": call.id, "content": result.content}
                 )
+        return ""
 
-        if not response.answer:
-            response.answer = self._force_answer(messages, response)
+    def _self_check(
+        self,
+        messages: list[Message],
+        response: AgentResponse,
+        emit: EventHandler,
+        question: str,
+    ) -> None:
+        """Give the LLM one chance to recompute numbers that no tool result supports.
 
-        response.latency_ms = int((time.perf_counter() - start) * 1000)
-        self._remember(question, response)
-        log.info(
-            "question answered",
-            extra={
-                "steps": len(response.steps),
-                "failed_steps": sum(not s.ok for s in response.steps),
-                "llm_calls": response.usage.calls,
-                "total_tokens": response.usage.total_tokens,
-                "latency_ms": response.latency_ms,
-            },
+        The revision is kept only if it leaves fewer unverified numbers than the original.
+        """
+        numbers = ", ".join(response.unverified_numbers)
+        messages.append({"role": "user", "content": VERIFY_PROMPT.format(numbers=numbers)})
+        revised = self._run(
+            messages, response, emit, self._verify_steps, first_label="Double-checking numbers"
         )
-        return response
+        if not revised:
+            return
+        remaining = self._unverified(question, response, revised)
+        if len(remaining) < len(response.unverified_numbers):
+            response.answer = revised
+            response.unverified_numbers = remaining
+            response.self_checked = True
 
-    def _force_answer(self, messages: list[Message], response: AgentResponse) -> str:
-        messages.append({"role": "user", "content": STEP_LIMIT_PROMPT})
+    def _unverified(
+        self, question: str, response: AgentResponse, answer: str | None = None
+    ) -> list[str]:
+        sources = [self._store.schema_summary(), question]
+        sources += [m["content"] for m in self._history]
+        sources += [step.output for step in response.steps]
+        return check_grounding(response.answer if answer is None else answer, sources).ungrounded
+
+    def _force_answer(self, messages: list[Message], response: AgentResponse, prompt: str) -> str:
+        """Ask for a final answer from the results so far, without further tool calls."""
+        messages.append({"role": "user", "content": prompt})
         reply = self._llm.chat(messages, self._tools.specs, tool_choice="none")
         self._record(response, reply)
         return (reply.content or "").strip() or "I couldn't produce an answer. Please rephrase."
@@ -144,6 +208,11 @@ class Agent:
     def _record(response: AgentResponse, reply: LLMReply) -> None:
         response.usage += reply.usage
         response.models.append(reply.model)
+
+
+def _looks_like_answer(text: str) -> bool:
+    """Reject degenerate replies such as a bare number or punctuation."""
+    return bool(re.search(r"[A-Za-z]{2,}", text))
 
 
 def _safe_handler(handler: EventHandler | None) -> EventHandler:

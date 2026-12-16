@@ -42,4 +42,5 @@ def create_agent(store: DataStore, settings: Settings, llm: ChatModel | None = N
         tools=tools,
         max_steps=settings.agent_max_steps,
         history_turns=settings.agent_history_turns,
+        verify_numbers=settings.agent_verify_numbers,
     )

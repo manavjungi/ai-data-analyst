@@ -35,3 +35,8 @@ logs/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# --- Evaluation runs (only the latest report is committed) -------------------
+eval/results/*
+!eval/results/latest.md
+!eval/results/latest.json

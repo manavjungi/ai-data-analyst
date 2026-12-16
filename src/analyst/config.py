@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     agent_max_steps: int = Field(default=8, gt=0)
     agent_history_turns: int = Field(default=10, ge=0)
     agent_preview_rows: int = Field(default=30, gt=0)
+    agent_verify_numbers: bool = True
 
     max_upload_mb: int = Field(default=25, gt=0)
     max_files_per_session: int = Field(default=10, gt=0)

@@ -248,6 +248,14 @@ def render_answer(result: dict[str, Any], index: int) -> None:
                             key=f"csv-{index}-{n}",
                         )
 
+    unverified = result.get("unverified_numbers") or []
+    if result.get("self_checked") and not unverified:
+        st.caption("🔁 The agent re-checked its numbers against the query results.")
+    if unverified:
+        st.caption(
+            "⚠️ Not found in any query result, so possibly calculated by the model: "
+            + ", ".join(unverified)
+        )
     usage = result["usage"]
     st.caption(
         f"{usage['llm_calls']} LLM call(s) · {usage['total_tokens']:,} tokens · "
