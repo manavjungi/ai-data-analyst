@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from itertools import cycle
 from typing import Literal
 
 import pandas as pd
@@ -15,15 +16,23 @@ MAX_BAR_CATEGORIES = 30
 MAX_PIE_SLICES = 8
 HORIZONTAL_LABEL_LENGTH = 14
 PALETTE = [
-    "#257de0",
-    "#f47230",
-    "#00b894",
-    "#f2a600",
-    "#ee7fac",
-    "#008a17",
-    "#6a4ce2",
-    "#ec4647",
+    "#111111",
+    "#9e9e9e",
+    "#4d4d4d",
+    "#d0d0d0",
+    "#757575",
+    "#2e2e2e",
+    "#bdbdbd",
+    "#5e5e5e",
 ]
+OUTLINE = {"color": "#000000", "width": 1}
+DASHES = ["solid", "dash", "dot", "dashdot", "longdash", "longdashdot"]
+SYMBOLS = ["circle", "square", "diamond", "triangle-up", "cross", "x"]
+VOLUME_LINE = "#9e9e9e"
+SEVERITY_MARKERS = {
+    "extreme": {"color": "#000000", "size": 11, "line": {"color": "#000000", "width": 1}},
+    "unusual": {"color": "#ffffff", "size": 10, "line": {"color": "#000000", "width": 2}},
+}
 TEMPLATE = go.layout.Template(pio.templates["plotly_white"])
 TEMPLATE.layout.colorway = PALETTE
 
@@ -46,6 +55,7 @@ def build_figure(df: pd.DataFrame, spec: ChartSpec) -> tuple[go.Figure, list[str
     notes: list[str] = []
     figure = _BUILDERS[spec.chart_type](df, spec, notes)
     _release_trace_colors(figure)
+    _encode_without_color(figure)
     figure.update_layout(
         template=TEMPLATE,
         title={"text": spec.title, "x": 0.02},
@@ -55,17 +65,14 @@ def build_figure(df: pd.DataFrame, spec: ChartSpec) -> tuple[go.Figure, list[str
     return figure, notes
 
 
-SEVERITY_COLORS = {"extreme": "#dc3c3d", "unusual": "#f18a59"}
-
-
 def volume_figure(daily: pd.Series, flagged: dict[str, str], title: str) -> go.Figure:
     """Daily row counts as a line, with flagged days (date -> severity) marked by severity."""
     frame = daily.rename_axis("date").reset_index(name="rows")
     figure = px.line(frame, x="date", y="rows", labels={"date": "Date", "rows": "Rows per day"})
-    _release_trace_colors(figure)
     figure.data[0].name = "Rows per day"
+    figure.data[0].line.color = VOLUME_LINE
     days = frame["date"].dt.strftime("%Y-%m-%d")
-    for severity, color in SEVERITY_COLORS.items():
+    for severity, marker in SEVERITY_MARKERS.items():
         marked = frame[days.map(flagged).eq(severity)]
         if not marked.empty:
             figure.add_scatter(
@@ -73,7 +80,7 @@ def volume_figure(daily: pd.Series, flagged: dict[str, str], title: str) -> go.F
                 y=marked["rows"],
                 mode="markers",
                 name=f"{severity.capitalize()} spike",
-                marker={"color": color, "size": 11},
+                marker=marker,
             )
     figure.update_layout(
         template=TEMPLATE,
@@ -89,6 +96,34 @@ def _release_trace_colors(figure: go.Figure) -> None:
         for part in (getattr(trace, "marker", None), getattr(trace, "line", None)):
             if isinstance(getattr(part, "color", None), str):
                 part.color = None
+
+
+def _encode_without_color(figure: go.Figure) -> None:
+    """Give series a second cue besides shade: outlines, dash patterns and marker shapes."""
+    lines = [t for t in figure.data if t.type == "scatter" and "lines" in (t.mode or "lines")]
+    points = [t for t in figure.data if t.type == "scatter" and t.mode == "markers"]
+    for trace, dash in zip(lines, cycle(DASHES)):
+        trace.line.width = 2
+        if len(lines) > 1:
+            trace.line.dash = dash
+    for trace, symbol in zip(points, cycle(SYMBOLS)):
+        trace.marker.line = OUTLINE
+        if len(points) > 1:
+            trace.marker.symbol = symbol
+    for trace in figure.data:
+        if trace.type in ("bar", "histogram", "pie"):
+            trace.marker.line = OUTLINE
+        if trace.type == "pie":
+            shades = [PALETTE[i % len(PALETTE)] for i in range(len(trace.labels))]
+            trace.textfont = {"color": [ink_for(shade) for shade in shades]}
+
+
+def ink_for(background: str) -> str:
+    """Black or white, whichever reads better on the given shade."""
+    channels = [int(background.lstrip("#")[i : i + 2], 16) / 255 for i in (0, 2, 4)]
+    linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+    return "#000000" if (luminance + 0.05) / 0.05 > 1.05 / (luminance + 0.05) else "#ffffff"
 
 
 def label(column: str) -> str:

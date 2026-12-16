@@ -25,65 +25,63 @@ TOOL_LABELS = {
     "check_data_quality": "Checking data quality",
 }
 AVATARS = {"user": ":material/person:", "assistant": ":material/insights:"}
+NOTICE_ICONS = {
+    "success": ":material/check:",
+    "warning": ":material/warning:",
+    "error": ":material/close:",
+}
 CAPABILITIES = ["Plain-English questions", "SQL", "Charts", "Anomalies", "Data quality"]
 LOGO = '<div class="bars"><i></i><i></i><i></i></div>'
 STYLES = """
 <style>
 .hero {
-  position: relative; overflow: hidden; border-radius: 18px; padding: 1.5rem 1.75rem;
-  margin-bottom: 1.25rem; color: #fff;
-  background:
-    radial-gradient(circle at 88% 15%, rgba(255,255,255,.20), transparent 42%),
-    radial-gradient(circle at 70% 120%, rgba(34,211,238,.35), transparent 45%),
-    linear-gradient(120deg, #4338ca 0%, #6d28d9 55%, #0e7490 100%);
-  box-shadow: 0 14px 34px -16px rgba(67,56,202,.65);
+  background: #000; color: #fff; border: 2px solid #000; padding: 1.5rem 1.75rem;
+  margin-bottom: 1.25rem;
 }
 .hero-row { display: flex; gap: 1rem; align-items: center; }
 .hero-logo {
-  flex: none; width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center;
-  background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28);
+  flex: none; width: 52px; height: 52px; border: 1px solid #fff; display: grid;
+  place-items: center;
 }
-.hero-title { font-size: 1.85rem; font-weight: 750; letter-spacing: -.01em; line-height: 1.15; }
-.hero-sub { margin-top: .3rem; font-size: 1rem; opacity: .92; }
-.chips { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1rem; }
-.chip {
-  font-size: .78rem; font-weight: 600; padding: .22rem .7rem; border-radius: 999px;
-  background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
+.hero-title { font-size: 1.9rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.hero-sub { margin-top: .35rem; font-size: 1rem; color: #d4d4d4; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
+.chip, .kpi-label, .brand-tag {
+  font-family: "Cascadia Code", Consolas, ui-monospace, monospace; text-transform: uppercase;
+  letter-spacing: .07em;
 }
+.chip { font-size: .72rem; padding: .2rem .6rem; border: 1px solid #fff; }
 .kpis {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem;
-  margin-bottom: 1.1rem;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid #000;
+  margin-bottom: 1.25rem;
 }
-.kpi {
-  --accent: #6366f1; position: relative; overflow: hidden; border-radius: 14px;
-  padding: .8rem 1rem .8rem 1.15rem;
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
-}
-.kpi::before {
-  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
-  background: var(--accent);
-}
-.kpi-label {
-  font-size: .72rem; font-weight: 650; text-transform: uppercase; letter-spacing: .07em;
-  opacity: .72;
-}
-.kpi-value { font-size: 1.55rem; font-weight: 700; line-height: 1.25; }
+.kpi { padding: .85rem 1rem; border-right: 1px solid #000; }
+.kpi:last-child { border-right: none; }
+.kpi-label { font-size: .7rem; color: #555; }
+.kpi-value { font-size: 1.75rem; font-weight: 800; line-height: 1.2; }
 .brand { display: flex; gap: .7rem; align-items: center; margin: -1.25rem 0 1rem; }
 .brand-logo {
-  flex: none; width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
-  background: linear-gradient(135deg, #6366f1, #7c3aed 60%, #0891b2);
+  flex: none; width: 38px; height: 38px; background: #000; display: grid; place-items: center;
 }
+.brand-name { font-weight: 800; font-size: 1.05rem; line-height: 1.15; }
+.brand-tag { font-size: .68rem; color: #555; }
 .bars { display: flex; align-items: flex-end; gap: 3px; height: 22px; }
-.bars i { display: block; width: 5px; border-radius: 2px; background: #fff; }
-.bars i:nth-child(1) { height: 45%; opacity: .7; }
-.bars i:nth-child(2) { height: 72%; opacity: .85; }
+.bars i { display: block; width: 5px; background: #fff; }
+.bars i:nth-child(1) { height: 45%; }
+.bars i:nth-child(2) { height: 72%; }
 .bars i:nth-child(3) { height: 100%; }
 .brand .bars { height: 18px; gap: 2px; }
 .brand .bars i { width: 4px; }
-.brand-name { font-weight: 700; font-size: 1.05rem; line-height: 1.15; }
-.brand-tag { font-size: .78rem; opacity: .65; }
-@media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+[data-testid="stBaseButton-secondary"]:hover:not(:disabled),
+[data-testid="stBaseButton-secondary"]:focus-visible {
+  background: #000 !important; color: #fff !important; border-color: #000 !important;
+}
+[data-testid="stBaseButton-secondary"]:hover:not(:disabled) * { color: #fff !important; }
+@media (max-width: 900px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi:nth-child(2) { border-right: none; }
+  .kpi:nth-child(-n + 2) { border-bottom: 1px solid #000; }
+}
 </style>
 """
 
@@ -145,22 +143,20 @@ def render_sidebar(client: AnalystClient, session: dict[str, Any]) -> None:
             '<div class="brand-name">AI Data Analyst</div>'
             '<div class="brand-tag">Ask your data anything</div></div></div>'
         )
-        st.subheader(":material/database: Data", divider="violet")
+        st.subheader(":material/database: Data", divider="gray")
         files = st.file_uploader(
             "Upload CSV files",
             type=["csv"],
             accept_multiple_files=True,
             key=f"uploader-{st.session_state.uploader_key}",
         )
-        if files and st.button(
-            "Load files", type="primary", icon=":material/upload_file:", width="stretch"
-        ):
+        if files and st.button("Load files", icon=":material/upload_file:", width="stretch"):
             run_upload(lambda: client.upload(session_id, [(f.name, f.getvalue()) for f in files]))
         if st.button("Use sample data", icon=":material/dataset:", width="stretch"):
             run_upload(lambda: client.load_samples(session_id))
 
         for kind, text in st.session_state.notices:
-            getattr(st, kind)(text)
+            getattr(st, kind)(text, icon=NOTICE_ICONS[kind])
         st.session_state.notices = []
 
         for table in session["tables"]:
@@ -176,7 +172,7 @@ def render_sidebar(client: AnalystClient, session: dict[str, Any]) -> None:
                     guarded(lambda name=table["name"]: client.delete_table(session_id, name))
                     st.rerun()
 
-        st.subheader(":material/forum: Conversation", divider="violet")
+        st.subheader(":material/forum: Conversation", divider="gray")
         if st.button("New conversation", icon=":material/add_comment:", width="stretch"):
             guarded(lambda: client.reset(session_id))
             st.session_state.messages = []
@@ -193,9 +189,9 @@ def render_sidebar(client: AnalystClient, session: dict[str, Any]) -> None:
         st.space("small")
         model = api_model()
         if model:
-            st.markdown(f":green-badge[:material/check_circle: API connected] :gray-badge[{model}]")
+            st.markdown(f":gray-badge[:material/check_circle: API connected] :gray-badge[{model}]")
         else:
-            st.markdown(":red-badge[:material/error: API unreachable]")
+            st.markdown(":gray-badge[:material/error: API unreachable]")
 
 
 def run_upload(action) -> None:
@@ -234,19 +230,18 @@ def render_hero() -> None:
     )
 
 
-def render_kpis(session: dict[str, Any]) -> None:
+def render_kpis(session: dict[str, Any], questions: int) -> None:
     tables = session["tables"]
-    questions = sum(1 for m in st.session_state.messages if m["role"] == "user")
     cards = [
-        ("Tables", len(tables), "#6366f1"),
-        ("Rows", sum(t["row_count"] for t in tables), "#0ea5e9"),
-        ("Columns", sum(len(t["columns"]) for t in tables), "#10b981"),
-        ("Questions asked", questions, "#f59e0b"),
+        ("Tables", len(tables)),
+        ("Rows", sum(t["row_count"] for t in tables)),
+        ("Columns", sum(len(t["columns"]) for t in tables)),
+        ("Questions asked", questions),
     ]
     html = "".join(
-        f'<div class="kpi" style="--accent:{color}"><div class="kpi-label">{name}</div>'
+        f'<div class="kpi"><div class="kpi-label">{name}</div>'
         f'<div class="kpi-value">{value:,}</div></div>'
-        for name, value, color in cards
+        for name, value in cards
     )
     st.html(f'<div class="kpis">{html}</div>')
 
@@ -273,28 +268,32 @@ def render_empty_state(client: AnalystClient, session_id: str) -> None:
         with column.container(border=True, height="stretch"):
             st.markdown(f"**{icon} {title}**")
             st.caption(text)
-    if st.button("Load the sample data", type="primary", icon=":material/dataset:"):
+    if st.button("Load the sample data", icon=":material/dataset:"):
         run_upload(lambda: client.load_samples(session_id))
 
 
 def render_main(client: AnalystClient, session: dict[str, Any]) -> None:
-    render_hero()
     has_data = bool(session["tables"])
+    pending = st.session_state.pop("pending_question", None)
+    typed = st.chat_input("Ask a question about your data", disabled=not has_data)
+    question = pending or typed
+
+    render_hero()
     if not has_data:
         render_empty_state(client, session["session_id"])
     else:
-        render_kpis(session)
+        asked = sum(1 for m in st.session_state.messages if m["role"] == "user")
+        render_kpis(session, asked + bool(question))
 
     for index, message in enumerate(st.session_state.messages):
         with st.chat_message(message["role"], avatar=AVATARS[message["role"]]):
             if message["role"] == "user":
                 st.markdown(message["content"])
             elif "error" in message:
-                st.error(message["error"])
+                st.error(message["error"], icon=NOTICE_ICONS["error"])
             else:
                 render_answer(message["content"], index)
 
-    question = st.session_state.pop("pending_question", None)
     if has_data and not st.session_state.messages and question is None:
         st.markdown("**:material/lightbulb: Try one of these**")
         columns = st.columns(2)
@@ -303,8 +302,6 @@ def render_main(client: AnalystClient, session: dict[str, Any]) -> None:
                 st.session_state.pending_question = example
                 st.rerun()
 
-    typed = st.chat_input("Ask a question about your data", disabled=not has_data)
-    question = question or typed
     if question:
         ask(client, session["session_id"], question)
 
@@ -324,7 +321,7 @@ def ask(client: AnalystClient, session_id: str, question: str) -> None:
             except APIError as e:
                 status.update(label="Something went wrong", state="error")
                 st.session_state.messages.append({"role": "assistant", "error": str(e)})
-                st.error(str(e))
+                st.error(str(e), icon=NOTICE_ICONS["error"])
                 return
             status.update(label=f"Answered in {result['latency_ms'] / 1000:.1f}s", state="complete")
         st.session_state.messages.append({"role": "assistant", "content": result})
@@ -362,12 +359,10 @@ def render_answer(result: dict[str, Any], index: int) -> None:
         with st.expander(f"How I got this · {len(steps)} step(s)", icon=":material/manage_search:"):
             queries = iter(a for a in result["artifacts"] if a["type"] in ("query", "chart"))
             for n, step in enumerate(steps, 1):
-                icon = (
-                    ":green[:material/check_circle:]" if step["ok"] else ":orange[:material/error:]"
-                )
+                icon = ":material/check_circle:" if step["ok"] else ":material/error:"
                 st.markdown(f"{icon} **{n}. {step['purpose'] or step['tool']}** `{step['tool']}`")
                 if step["sql"]:
-                    st.code(step["sql"], language="sql")
+                    st.code(step["sql"], language=None, wrap_lines=True)
                 if step["error"]:
                     st.caption(f"Failed: {step['error']} (the agent corrected this)")
                 elif step["tool"] in ("run_sql", "create_chart"):
@@ -385,12 +380,10 @@ def render_answer(result: dict[str, Any], index: int) -> None:
 
     unverified = result.get("unverified_numbers") or []
     if result.get("self_checked") and not unverified:
-        st.markdown(
-            ":green-badge[:material/verified: Numbers re-checked against the query results]"
-        )
+        st.markdown(":gray-badge[:material/verified: Numbers re-checked against the query results]")
     if unverified:
         st.markdown(
-            ":orange-badge[:material/warning: Not found in any query result, so possibly "
+            ":gray-badge[:material/warning: Not found in any query result, so possibly "
             f"calculated by the model: {', '.join(unverified)}]"
         )
     st.markdown(usage_badges(result))
@@ -400,8 +393,8 @@ def usage_badges(result: dict[str, Any]) -> str:
     usage = result["usage"]
     return " ".join(
         [
-            f":violet-badge[:material/neurology: {usage['llm_calls']} LLM call(s)]",
-            f":blue-badge[:material/data_usage: {usage['total_tokens']:,} tokens]",
+            f":gray-badge[:material/neurology: {usage['llm_calls']} LLM call(s)]",
+            f":gray-badge[:material/data_usage: {usage['total_tokens']:,} tokens]",
             f":gray-badge[:material/timer: {result['latency_ms'] / 1000:.1f}s]",
             f":gray-badge[:material/memory: {', '.join(result['models'])}]",
         ]

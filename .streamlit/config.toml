@@ -8,53 +8,49 @@ gatherUsageStats = false
 toolbarMode = "viewer"
 
 [theme]
-font = "Segoe UI, Inter, system-ui, -apple-system, Helvetica Neue, Arial, sans-serif"
-headingFont = "Segoe UI, Inter, system-ui, -apple-system, Helvetica Neue, Arial, sans-serif"
-headingFontWeights = [700, 650, 600]
-codeFont = "Cascadia Code, Consolas, ui-monospace, monospace"
-baseRadius = "0.75rem"
-buttonRadius = "0.6rem"
-showWidgetBorder = true
-showSidebarBorder = false
-
-[theme.light]
-primaryColor = "#4f46e5"
+base = "light"
+primaryColor = "#000000"
 backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f4f5fb"
-textColor = "#0f172a"
-borderColor = "#e3e6f0"
-linkColor = "#4f46e5"
-codeBackgroundColor = "#f4f5fb"
-dataframeHeaderBackgroundColor = "#eef0fb"
-chartCategoricalColors = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647", "#9aa1b1", "#9aa1b1"]
-chartSequentialColors = ["#cce3fd", "#b6d5f8", "#9dc8f7", "#84b9f3", "#6aabf1", "#519ced", "#338ced", "#257de0", "#2370cd", "#1b64be"]
+secondaryBackgroundColor = "#f4f4f4"
+textColor = "#000000"
+linkColor = "#000000"
+borderColor = "#000000"
+showWidgetBorder = true
+showSidebarBorder = true
+baseRadius = "none"
+buttonRadius = "none"
+font = "Inter, Segoe UI, Helvetica Neue, Arial, sans-serif"
+headingFont = "Inter, Segoe UI, Helvetica Neue, Arial, sans-serif"
+headingFontWeights = [800, 700, 700]
+codeFont = "Cascadia Code, Consolas, ui-monospace, monospace"
+codeBackgroundColor = "#f4f4f4"
+dataframeBorderColor = "#d4d4d4"
+dataframeHeaderBackgroundColor = "#000000"
+dataframeHeaderTextColor = "#ffffff"
+redColor = "#000000"
+orangeColor = "#000000"
+yellowColor = "#000000"
+blueColor = "#000000"
+greenColor = "#000000"
+violetColor = "#000000"
+grayColor = "#000000"
+redBackgroundColor = "#f4f4f4"
+orangeBackgroundColor = "#f4f4f4"
+yellowBackgroundColor = "#f4f4f4"
+blueBackgroundColor = "#f4f4f4"
+greenBackgroundColor = "#f4f4f4"
+violetBackgroundColor = "#f4f4f4"
+grayBackgroundColor = "#f4f4f4"
+redTextColor = "#000000"
+orangeTextColor = "#000000"
+yellowTextColor = "#000000"
+blueTextColor = "#000000"
+greenTextColor = "#000000"
+violetTextColor = "#000000"
+grayTextColor = "#000000"
+chartCategoricalColors = ["#111111", "#9e9e9e", "#4d4d4d", "#d0d0d0", "#757575", "#2e2e2e", "#bdbdbd", "#5e5e5e", "#e6e6e6", "#888888"]
+chartSequentialColors = ["#f2f2f2", "#dedede", "#c6c6c6", "#adadad", "#939393", "#7a7a7a", "#616161", "#474747", "#2b2b2b", "#111111"]
 
-[theme.light.sidebar]
-primaryColor = "#818cf8"
-backgroundColor = "#0f172a"
-secondaryBackgroundColor = "#1e293b"
-textColor = "#e2e8f0"
-borderColor = "#334155"
-codeBackgroundColor = "#1e293b"
-dataframeHeaderBackgroundColor = "#1e293b"
-
-[theme.dark]
-primaryColor = "#6b67f0"
-backgroundColor = "#0b1020"
-secondaryBackgroundColor = "#161d33"
-textColor = "#e6e9f2"
-borderColor = "#263049"
-linkColor = "#a5b4fc"
-codeBackgroundColor = "#161d33"
-dataframeHeaderBackgroundColor = "#1b2340"
-chartCategoricalColors = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263", "#7c8496", "#7c8496"]
-chartSequentialColors = ["#0e3d7e", "#0f4a96", "#1757ac", "#1b64be", "#2370cd", "#257de0", "#338ced", "#519ced", "#6aabf1", "#84b9f3"]
-
-[theme.dark.sidebar]
-primaryColor = "#818cf8"
-backgroundColor = "#0f1529"
-secondaryBackgroundColor = "#1a2240"
-textColor = "#e2e8f0"
-borderColor = "#263049"
-codeBackgroundColor = "#1a2240"
-dataframeHeaderBackgroundColor = "#1a2240"
+[theme.sidebar]
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f4f4f4"
