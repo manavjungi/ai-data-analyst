@@ -27,24 +27,7 @@ class FakeLLM:
 
 
 def sql_call(sql: str, purpose: str = "test query", call_id: str = "call_1") -> LLMReply:
-    arguments = json.dumps({"sql": sql, "purpose": purpose})
-    return LLMReply(
-        content=None,
-        message={
-            "role": "assistant",
-            "tool_calls": [
-                {
-                    "id": call_id,
-                    "type": "function",
-                    "function": {"name": "run_sql", "arguments": arguments},
-                }
-            ],
-        },
-        model="fake-model",
-        usage=Usage(100, 20, 120, 1),
-        latency_ms=1,
-        tool_calls=[ToolCall(call_id, "run_sql", arguments)],
-    )
+    return tool_call("run_sql", {"sql": sql, "purpose": purpose}, call_id)
 
 
 def text_reply(text: str) -> LLMReply:
@@ -54,4 +37,21 @@ def text_reply(text: str) -> LLMReply:
         model="fake-model",
         usage=Usage(100, 30, 130, 1),
         latency_ms=1,
+    )
+
+
+def tool_call(name: str, arguments: dict, call_id: str = "call_1") -> LLMReply:
+    raw = json.dumps(arguments)
+    return LLMReply(
+        content=None,
+        message={
+            "role": "assistant",
+            "tool_calls": [
+                {"id": call_id, "type": "function", "function": {"name": name, "arguments": raw}}
+            ],
+        },
+        model="fake-model",
+        usage=Usage(100, 20, 120, 1),
+        latency_ms=1,
+        tool_calls=[ToolCall(call_id, name, raw)],
     )

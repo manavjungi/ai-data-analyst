@@ -21,5 +21,9 @@ class QueryError(AnalystError):
     """A SQL query was rejected or failed."""
 
 
+class ChartError(AnalystError):
+    """A chart could not be built from the requested data."""
+
+
 class LLMError(AnalystError):
     """The LLM provider could not produce a response."""

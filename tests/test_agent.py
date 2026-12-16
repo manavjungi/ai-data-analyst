@@ -1,9 +1,9 @@
 import pytest
-from fakes import FakeLLM, sql_call, text_reply
+from fakes import FakeLLM, sql_call, text_reply, tool_call
 
 from analyst.agent.agent import Agent
 from analyst.agent.prompts import STEP_LIMIT_PROMPT
-from analyst.agent.tools import RunSQLTool, ToolRegistry
+from analyst.agent.tools import CreateChartTool, RunSQLTool, ToolRegistry
 
 REVENUE_BY_REGION = "SELECT region, SUM(revenue) AS revenue FROM sales GROUP BY 1 ORDER BY 2 DESC"
 
@@ -108,3 +108,33 @@ def test_reset_clears_history(store):
     agent.ask("first")
     agent.reset()
     assert agent.history == []
+
+
+def test_chart_requests_produce_a_chart_artifact_and_are_remembered(store):
+    llm = FakeLLM(
+        [
+            tool_call(
+                "create_chart",
+                {
+                    "sql": "SELECT date_trunc('month', order_date) AS month, "
+                    "SUM(revenue) AS revenue FROM sales GROUP BY 1",
+                    "chart_type": "line",
+                    "x": "month",
+                    "y": ["revenue"],
+                    "title": "Monthly revenue",
+                    "purpose": "monthly revenue trend",
+                },
+            ),
+            text_reply("Revenue peaks every December."),
+            text_reply("ok"),
+        ]
+    )
+    tools = ToolRegistry([RunSQLTool(store), CreateChartTool(store)])
+    agent = Agent(store, llm, tools)
+
+    response = agent.ask("Show monthly sales trends.")
+    agent.ask("And the SQL?")
+
+    assert [c.title for c in response.charts] == ["Monthly revenue"]
+    assert response.queries == response.charts
+    assert "monthly revenue trend" in llm.requests[-1]["messages"][2]["content"]

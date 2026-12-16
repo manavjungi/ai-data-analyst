@@ -24,12 +24,14 @@ htmlcov/
 *.duckdb
 *.duckdb.wal
 uploads/
+outputs/
 logs/
 *.log
 
 # --- Editors and operating systems -----------------------------------------
 .vscode/
 .idea/
+.claude/
 .DS_Store
 Thumbs.db
 desktop.ini

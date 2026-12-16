@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from analyst.agent.prompts import STEP_LIMIT_PROMPT, build_system_prompt
-from analyst.agent.tools import QueryArtifact, ToolRegistry
+from analyst.agent.tools import ChartArtifact, QueryArtifact, ToolRegistry
 from analyst.data.store import DataStore
 from analyst.llm.client import ChatModel, LLMReply, Message, Usage
 
@@ -32,6 +32,10 @@ class AgentResponse:
     @property
     def queries(self) -> list[QueryArtifact]:
         return [a for a in self.artifacts if isinstance(a, QueryArtifact)]
+
+    @property
+    def charts(self) -> list[ChartArtifact]:
+        return [a for a in self.artifacts if isinstance(a, ChartArtifact)]
 
 
 class Agent:

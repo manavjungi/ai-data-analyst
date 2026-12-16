@@ -1,14 +1,18 @@
 import argparse
+import re
+from datetime import datetime
 from pathlib import Path
 
-from analyst.agent import AgentResponse, create_agent
+from analyst.agent import AgentResponse, ChartArtifact, create_agent
 from analyst.config import get_settings
 from analyst.data.store import DataStore
 from analyst.data.validation import validate_csv
 from analyst.errors import AnalystError
 from analyst.logging_config import setup_logging
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "data" / "samples"
+PROJECT_DIR = Path(__file__).resolve().parents[2]
+SAMPLES_DIR = PROJECT_DIR / "data" / "samples"
+CHARTS_DIR = PROJECT_DIR / "outputs" / "charts"
 HELP = "Commands: /reset clears the conversation, /tables lists tables, /quit exits."
 
 
@@ -78,11 +82,21 @@ def print_response(response: AgentResponse) -> None:
                 print(f"      {line}")
         if not step.ok:
             print(f"      -> {step.output}")
+    for chart in response.charts:
+        print(f"  Chart '{chart.title}' saved to {save_chart(chart)}")
     usage = response.usage
     print(
         f"\n  {usage.calls} LLM call(s), {usage.total_tokens:,} tokens, "
         f"{response.latency_ms / 1000:.1f}s, model: {', '.join(dict.fromkeys(response.models))}"
     )
+
+
+def save_chart(chart: ChartArtifact, directory: Path = CHARTS_DIR) -> Path:
+    directory.mkdir(parents=True, exist_ok=True)
+    slug = re.sub(r"[^a-z0-9]+", "-", chart.title.lower()).strip("-")[:50] or "chart"
+    path = directory / f"{datetime.now():%Y%m%d-%H%M%S}-{slug}.html"
+    chart.figure.write_html(path, include_plotlyjs="directory")
+    return path
 
 
 if __name__ == "__main__":
