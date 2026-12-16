@@ -152,11 +152,11 @@ Latest run (Gemini 3.5 Flash-Lite, free tier):
 | Metric | Result |
 |---|---|
 | Cases passed | **13/13** (51/51 checks) |
-| Groundedness: numbers traced to tool results | **98.9%** of 91 numbers |
+| Groundedness: numbers traced to tool results | **100%** of 106 numbers |
 | Planted anomalies: recall / precision | **100% / 100%** |
-| Answers revised by the number self-check | 6 of 13 |
-| Mean LLM calls / tokens per question | 3.1 / 9,492 |
-| Latency: median / p95 | 10.5 s / 17.5 s (this run included free-tier rate limiting, handled by model fallback) |
+| Answers revised by the number self-check | 4 of 13 |
+| Mean LLM calls / tokens per question | 2.7 / 9,216 |
+| Latency: median / p95 | 6.6 s / 12.5 s |
 
 How the design changed with each run:
 
@@ -166,6 +166,8 @@ How the design changed with each run:
 | Prompt rule: all arithmetic in SQL | Category shares that added up to 102.3% → exact values |
 | Number self-check (keep the revision only if better) | Groundedness about 85–90% → 98.9%, for about one extra LLM call when triggered |
 | Guard against degenerate replies (for example, an answer of just "5") | Caught a rare model failure seen in one run |
+| Prompt: compute shares, running shares and totals in the first query; skip insights that need uncomputed numbers | Self-check revisions 6 → 4 of 13; mean LLM calls 3.1 → 2.7; median latency 10.5 s → 6.6 s |
+| Prompt: answer without tools when the schema shows the data is missing | Unanswerable question: up to 7 LLM calls → 1 |
 
 **Groundedness** is the share of numbers in answers that can be traced to a tool result. Numbers
 are extracted from the answer, ignoring code, dates, IDs and small counts, and matched against tool
