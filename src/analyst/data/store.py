@@ -115,6 +115,12 @@ class DataStore:
                 timer.cancel()
         return QueryResult(df.head(limit), truncated=len(df) > limit)
 
+    def fetch_table(self, name: str) -> pd.DataFrame:
+        """The complete table, for in-process analysis that needs every row."""
+        self.get_table(name)
+        with self._lock:
+            return self._con.sql(f'SELECT * FROM "{name}"').df()
+
     def schema_summary(self) -> str:
         """Compact description of every table, used as context for the LLM."""
         if not self._tables:

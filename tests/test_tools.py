@@ -4,8 +4,12 @@ import pandas as pd
 import pytest
 
 from analyst.agent.tools import (
+    AnomalyArtifact,
     ChartArtifact,
+    CheckDataQualityTool,
     CreateChartTool,
+    DetectAnomaliesTool,
+    QualityArtifact,
     QueryArtifact,
     RunSQLTool,
     ToolRegistry,
@@ -139,3 +143,32 @@ def test_truncated_scatter_is_plotted_with_a_sampling_hint(chart_registry):
     result = chart_registry.execute(call(args, name="create_chart"))
     assert result.ok and result.artifact.truncated
     assert "USING SAMPLE 100 ROWS" in result.content
+
+
+def test_detect_anomalies_tool_explains_flags_and_draws_spikes(store):
+    registry = ToolRegistry([DetectAnomaliesTool(store)])
+    result = registry.execute(
+        call({"table": "sales", "purpose": "find anomalies"}, "detect_anomalies")
+    )
+    assert result.ok
+    assert isinstance(result.artifact, AnomalyArtifact)
+    assert "Extreme anomalies (11):" in result.content
+    assert "10 exact duplicate rows ignored" in result.content
+    assert "2025-07-14 had 63 rows" in result.content
+    assert result.artifact.figure is not None
+
+
+def test_detect_anomalies_tool_reports_unknown_tables(store):
+    registry = ToolRegistry([DetectAnomaliesTool(store)])
+    result = registry.execute(call({"table": "orders", "purpose": "x"}, "detect_anomalies"))
+    assert not result.ok
+    assert "No table named 'orders'" in result.content
+
+
+def test_check_data_quality_tool_covers_all_tables(store):
+    registry = ToolRegistry([CheckDataQualityTool(store)])
+    result = registry.execute(call({"purpose": "check quality"}, "check_data_quality"))
+    assert result.ok
+    assert isinstance(result.artifact, QualityArtifact)
+    assert result.content.startswith("Checked customers (150 rows), products (15 rows), sales")
+    assert "[high] sales: duplicate rows, 10." in result.content

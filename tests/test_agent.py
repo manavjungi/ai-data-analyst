@@ -3,7 +3,13 @@ from fakes import FakeLLM, sql_call, text_reply, tool_call
 
 from analyst.agent.agent import Agent
 from analyst.agent.prompts import STEP_LIMIT_PROMPT
-from analyst.agent.tools import CreateChartTool, RunSQLTool, ToolRegistry
+from analyst.agent.tools import (
+    AnomalyArtifact,
+    CreateChartTool,
+    DetectAnomaliesTool,
+    RunSQLTool,
+    ToolRegistry,
+)
 
 REVENUE_BY_REGION = "SELECT region, SUM(revenue) AS revenue FROM sales GROUP BY 1 ORDER BY 2 DESC"
 
@@ -138,3 +144,18 @@ def test_chart_requests_produce_a_chart_artifact_and_are_remembered(store):
     assert [c.title for c in response.charts] == ["Monthly revenue"]
     assert response.queries == response.charts
     assert "monthly revenue trend" in llm.requests[-1]["messages"][2]["content"]
+
+
+def test_anomaly_requests_produce_an_anomaly_report(store):
+    llm = FakeLLM(
+        [
+            tool_call("detect_anomalies", {"table": "sales", "purpose": "find anomalies"}),
+            text_reply("Found 11 extreme anomalies."),
+        ]
+    )
+    tools = ToolRegistry([RunSQLTool(store), DetectAnomaliesTool(store)])
+    response = Agent(store, llm, tools).ask("Detect anomalies in the dataset.")
+
+    assert response.usage.calls == 2
+    assert isinstance(response.artifacts[0], AnomalyArtifact)
+    assert "Extreme anomalies (11):" in llm.requests[1]["messages"][-1]["content"]

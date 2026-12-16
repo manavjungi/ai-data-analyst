@@ -25,5 +25,9 @@ class ChartError(AnalystError):
     """A chart could not be built from the requested data."""
 
 
+class AnalysisError(AnalystError):
+    """An analysis (anomaly detection, quality checks) could not run on the given data."""
+
+
 class LLMError(AnalystError):
     """The LLM provider could not produce a response."""

@@ -3,7 +3,7 @@ from decimal import Decimal
 import pandas as pd
 import pytest
 
-from analyst.charts import MAX_PIE_SLICES, ChartSpec, build_figure, label
+from analyst.charts import MAX_PIE_SLICES, ChartSpec, build_figure, label, volume_figure
 from analyst.errors import ChartError
 
 MONTHLY = pd.DataFrame(
@@ -110,3 +110,13 @@ def test_axis_labels_are_human_readable():
 def test_rejects_charts_that_would_mislead_or_fail(df, chart_spec, message):
     with pytest.raises(ChartError, match=message):
         build_figure(df, chart_spec)
+
+
+def test_volume_figure_marks_spikes_by_severity():
+    daily = pd.Series(
+        [5, 6, 40, 5, 12], index=pd.date_range("2024-01-01", periods=5, freq="D"), name="rows"
+    )
+    figure = volume_figure(daily, {"2024-01-03": "extreme", "2024-01-05": "unusual"}, "Daily")
+    names = [trace.name for trace in figure.data]
+    assert names == ["Rows per day", "Extreme spike", "Unusual spike"]
+    assert list(figure.data[1].y) == [40]

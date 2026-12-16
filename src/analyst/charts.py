@@ -42,6 +42,33 @@ def build_figure(df: pd.DataFrame, spec: ChartSpec) -> tuple[go.Figure, list[str
     return figure, notes
 
 
+SEVERITY_COLORS = {"extreme": "#d62728", "unusual": "#ff7f0e"}
+
+
+def volume_figure(daily: pd.Series, flagged: dict[str, str], title: str) -> go.Figure:
+    """Daily row counts as a line, with flagged days (date -> severity) marked by severity."""
+    frame = daily.rename_axis("date").reset_index(name="rows")
+    figure = px.line(frame, x="date", y="rows", labels={"date": "Date", "rows": "Rows per day"})
+    figure.data[0].name = "Rows per day"
+    days = frame["date"].dt.strftime("%Y-%m-%d")
+    for severity, color in SEVERITY_COLORS.items():
+        marked = frame[days.map(flagged).eq(severity)]
+        if not marked.empty:
+            figure.add_scatter(
+                x=marked["date"],
+                y=marked["rows"],
+                mode="markers",
+                name=f"{severity.capitalize()} spike",
+                marker={"color": color, "size": 11},
+            )
+    figure.update_layout(
+        template=TEMPLATE,
+        title={"text": title, "x": 0.02},
+        legend={"orientation": "h", "y": 1.02, "x": 1, "xanchor": "right", "yanchor": "bottom"},
+    )
+    return figure
+
+
 def label(column: str) -> str:
     text = column.replace("_", " ").strip()
     return text[:1].upper() + text[1:]

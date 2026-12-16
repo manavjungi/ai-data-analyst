@@ -3,7 +3,15 @@ import re
 from datetime import datetime
 from pathlib import Path
 
-from analyst.agent import AgentResponse, ChartArtifact, create_agent
+import plotly.graph_objects as go
+
+from analyst.agent import (
+    AgentResponse,
+    AnomalyArtifact,
+    ChartArtifact,
+    QualityArtifact,
+    create_agent,
+)
 from analyst.config import get_settings
 from analyst.data.store import DataStore
 from analyst.data.validation import validate_csv
@@ -82,8 +90,8 @@ def print_response(response: AgentResponse) -> None:
                 print(f"      {line}")
         if not step.ok:
             print(f"      -> {step.output}")
-    for chart in response.charts:
-        print(f"  Chart '{chart.title}' saved to {save_chart(chart)}")
+    for artifact in response.artifacts:
+        print_artifact(artifact)
     usage = response.usage
     print(
         f"\n  {usage.calls} LLM call(s), {usage.total_tokens:,} tokens, "
@@ -91,11 +99,30 @@ def print_response(response: AgentResponse) -> None:
     )
 
 
-def save_chart(chart: ChartArtifact, directory: Path = CHARTS_DIR) -> Path:
+def print_artifact(artifact: object) -> None:
+    if isinstance(artifact, ChartArtifact):
+        print(f"  Chart '{artifact.title}' saved to {save_figure(artifact.figure, artifact.title)}")
+    elif isinstance(artifact, AnomalyArtifact):
+        counts = artifact.df["severity"].value_counts()
+        print(
+            f"  Anomaly report for {artifact.table}: {counts.get('extreme', 0)} extreme, "
+            f"{counts.get('unusual', 0)} unusual"
+        )
+        if artifact.figure is not None:
+            title = f"daily rows in {artifact.table}"
+            print(f"  Volume chart saved to {save_figure(artifact.figure, title)}")
+    elif isinstance(artifact, QualityArtifact):
+        report = artifact.report
+        print(
+            f"  Quality report: {len(report.issues)} issue(s), {len(report.passed)} check(s) passed"
+        )
+
+
+def save_figure(figure: go.Figure, title: str, directory: Path = CHARTS_DIR) -> Path:
     directory.mkdir(parents=True, exist_ok=True)
-    slug = re.sub(r"[^a-z0-9]+", "-", chart.title.lower()).strip("-")[:50] or "chart"
+    slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:50] or "chart"
     path = directory / f"{datetime.now():%Y%m%d-%H%M%S}-{slug}.html"
-    chart.figure.write_html(path, include_plotlyjs="directory")
+    figure.write_html(path, include_plotlyjs="directory")
     return path
 
 
