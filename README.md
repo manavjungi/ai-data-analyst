@@ -36,7 +36,7 @@ More screenshots: [home](docs/screenshots/01-home.jpg) · [chart](docs/screensho
 | Explain the reasoning | Each answer ends with "How I got this", and the UI shows every step's purpose, SQL and result table |
 | Conversation context | Per-session memory of recent turns, including the SQL used, so follow-ups like "Generate SQL for this analysis" work |
 
-**Bonus features:** multi-file analysis (joins and foreign-key checks), dashboard-style answers,
+**Bonus features:** multi-file analysis (joins and foreign-key checks),
 data quality checks, agentic workflow with tool calling, streaming progress (Server-Sent Events),
 Markdown report export, CSV download of every result, structured JSON logging with request IDs,
 an evaluation framework, an automatic number self-check, Docker support, and a raspberry-and-cream
@@ -231,5 +231,7 @@ tests/             pytest suite
 - Anomaly detection is per column. Next: consistency rules (revenue vs quantity × price) and a
   multivariate model such as Isolation Forest.
 - Forecasting (for example Holt-Winters on monthly series) as an additional tool.
+- A dashboard view that pins several charts and key figures for a dataset on one page.
+- Caching of repeated questions on the same data, to skip the LLM calls entirely.
 - Run generated pandas code in an isolated sandbox to verify it against the SQL result.
 - An LLM-as-judge rubric for answer clarity alongside the deterministic checks.
