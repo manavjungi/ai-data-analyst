@@ -36,7 +36,8 @@ More screenshots: [home](docs/screenshots/01-home.jpg) · [chart](docs/screensho
 **Bonus features:** multi-file analysis (joins and foreign-key checks), dashboard-style answers,
 data quality checks, agentic workflow with tool calling, streaming progress (Server-Sent Events),
 Markdown report export, CSV download of every result, structured JSON logging with request IDs,
-an evaluation framework, an automatic number self-check, and Docker support.
+an evaluation framework, an automatic number self-check, Docker support, and light and dark
+themes whose chart colours are checked for colour-blind separation and contrast.
 
 ## Quick start
 

@@ -3,3 +3,58 @@ maxUploadSize = 25
 
 [browser]
 gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"
+
+[theme]
+font = "Segoe UI, Inter, system-ui, -apple-system, Helvetica Neue, Arial, sans-serif"
+headingFont = "Segoe UI, Inter, system-ui, -apple-system, Helvetica Neue, Arial, sans-serif"
+headingFontWeights = [700, 650, 600]
+codeFont = "Cascadia Code, Consolas, ui-monospace, monospace"
+baseRadius = "0.75rem"
+buttonRadius = "0.6rem"
+showWidgetBorder = true
+showSidebarBorder = false
+
+[theme.light]
+primaryColor = "#4f46e5"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f4f5fb"
+textColor = "#0f172a"
+borderColor = "#e3e6f0"
+linkColor = "#4f46e5"
+codeBackgroundColor = "#f4f5fb"
+dataframeHeaderBackgroundColor = "#eef0fb"
+chartCategoricalColors = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647", "#9aa1b1", "#9aa1b1"]
+chartSequentialColors = ["#cce3fd", "#b6d5f8", "#9dc8f7", "#84b9f3", "#6aabf1", "#519ced", "#338ced", "#257de0", "#2370cd", "#1b64be"]
+
+[theme.light.sidebar]
+primaryColor = "#818cf8"
+backgroundColor = "#0f172a"
+secondaryBackgroundColor = "#1e293b"
+textColor = "#e2e8f0"
+borderColor = "#334155"
+codeBackgroundColor = "#1e293b"
+dataframeHeaderBackgroundColor = "#1e293b"
+
+[theme.dark]
+primaryColor = "#6b67f0"
+backgroundColor = "#0b1020"
+secondaryBackgroundColor = "#161d33"
+textColor = "#e6e9f2"
+borderColor = "#263049"
+linkColor = "#a5b4fc"
+codeBackgroundColor = "#161d33"
+dataframeHeaderBackgroundColor = "#1b2340"
+chartCategoricalColors = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263", "#7c8496", "#7c8496"]
+chartSequentialColors = ["#0e3d7e", "#0f4a96", "#1757ac", "#1b64be", "#2370cd", "#257de0", "#338ced", "#519ced", "#6aabf1", "#84b9f3"]
+
+[theme.dark.sidebar]
+primaryColor = "#818cf8"
+backgroundColor = "#0f1529"
+secondaryBackgroundColor = "#1a2240"
+textColor = "#e2e8f0"
+borderColor = "#263049"
+codeBackgroundColor = "#1a2240"
+dataframeHeaderBackgroundColor = "#1a2240"

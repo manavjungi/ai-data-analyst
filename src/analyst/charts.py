@@ -4,6 +4,7 @@ from typing import Literal
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
+import plotly.io as pio
 from pydantic import BaseModel, Field
 
 from analyst.errors import ChartError
@@ -13,7 +14,18 @@ ChartType = Literal["bar", "line", "area", "pie", "scatter", "histogram"]
 MAX_BAR_CATEGORIES = 30
 MAX_PIE_SLICES = 8
 HORIZONTAL_LABEL_LENGTH = 14
-TEMPLATE = "plotly_white"
+PALETTE = [
+    "#257de0",
+    "#f47230",
+    "#00b894",
+    "#f2a600",
+    "#ee7fac",
+    "#008a17",
+    "#6a4ce2",
+    "#ec4647",
+]
+TEMPLATE = go.layout.Template(pio.templates["plotly_white"])
+TEMPLATE.layout.colorway = PALETTE
 
 
 class ChartSpec(BaseModel):
@@ -33,6 +45,7 @@ def build_figure(df: pd.DataFrame, spec: ChartSpec) -> tuple[go.Figure, list[str
     df = _label_missing_categories(df, spec)
     notes: list[str] = []
     figure = _BUILDERS[spec.chart_type](df, spec, notes)
+    _release_trace_colors(figure)
     figure.update_layout(
         template=TEMPLATE,
         title={"text": spec.title, "x": 0.02},
@@ -42,13 +55,14 @@ def build_figure(df: pd.DataFrame, spec: ChartSpec) -> tuple[go.Figure, list[str
     return figure, notes
 
 
-SEVERITY_COLORS = {"extreme": "#d62728", "unusual": "#ff7f0e"}
+SEVERITY_COLORS = {"extreme": "#dc3c3d", "unusual": "#f18a59"}
 
 
 def volume_figure(daily: pd.Series, flagged: dict[str, str], title: str) -> go.Figure:
     """Daily row counts as a line, with flagged days (date -> severity) marked by severity."""
     frame = daily.rename_axis("date").reset_index(name="rows")
     figure = px.line(frame, x="date", y="rows", labels={"date": "Date", "rows": "Rows per day"})
+    _release_trace_colors(figure)
     figure.data[0].name = "Rows per day"
     days = frame["date"].dt.strftime("%Y-%m-%d")
     for severity, color in SEVERITY_COLORS.items():
@@ -67,6 +81,14 @@ def volume_figure(daily: pd.Series, flagged: dict[str, str], title: str) -> go.F
         legend={"orientation": "h", "y": 1.02, "x": 1, "xanchor": "right", "yanchor": "bottom"},
     )
     return figure
+
+
+def _release_trace_colors(figure: go.Figure) -> None:
+    """Drop the fixed colors Plotly Express assigns so the template or app theme decides."""
+    for trace in figure.data:
+        for part in (getattr(trace, "marker", None), getattr(trace, "line", None)):
+            if isinstance(getattr(part, "color", None), str):
+                part.color = None
 
 
 def label(column: str) -> str:

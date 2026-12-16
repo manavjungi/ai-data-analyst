@@ -3,7 +3,15 @@ from decimal import Decimal
 import pandas as pd
 import pytest
 
-from analyst.charts import MAX_PIE_SLICES, ChartSpec, build_figure, label, volume_figure
+from analyst.charts import (
+    MAX_PIE_SLICES,
+    PALETTE,
+    SEVERITY_COLORS,
+    ChartSpec,
+    build_figure,
+    label,
+    volume_figure,
+)
 from analyst.errors import ChartError
 
 MONTHLY = pd.DataFrame(
@@ -120,3 +128,18 @@ def test_volume_figure_marks_spikes_by_severity():
     names = [trace.name for trace in figure.data]
     assert names == ["Rows per day", "Extreme spike", "Unusual spike"]
     assert list(figure.data[1].y) == [40]
+    assert figure.data[0].line.color is None
+    assert figure.data[1].marker.color == SEVERITY_COLORS["extreme"]
+    assert figure.data[2].marker.color == SEVERITY_COLORS["unusual"]
+
+
+@pytest.mark.parametrize("chart_type", ["bar", "line", "area", "scatter", "histogram"])
+def test_series_colors_come_from_the_palette_not_the_traces(chart_type):
+    df = pd.DataFrame(
+        {"month": [1, 2, 3, 4], "revenue": [1.0, 2.0, 3.0, 4.0], "kind": list("abab")}
+    )
+    figure, _ = build_figure(df, spec(chart_type, "month", ["revenue"], color="kind"))
+    assert list(figure.layout.template.layout.colorway) == PALETTE
+    for trace in figure.data:
+        assert trace.marker.color is None
+        assert getattr(trace, "line", None) is None or trace.line.color is None
